@@ -83,4 +83,4 @@ Trailer video music from **[Cinematic Trailer Music - Collection](https://gregor
 
 ## License
 
-[MIT](LICENSE). The trailer music (credited above) and the Schibsted Grotesk font in `video/assets/` ([SIL Open Font License](video/assets/OFL.txt)) keep their own licenses.
+[MIT](LICENSE). Third-party assets keep their own licenses: the trailer music (credited above), and the font and artwork used for the trailer (see [`video/CREDITS.txt`](video/CREDITS.txt) and [`video/licenses/`](video/licenses/)).
