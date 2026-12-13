@@ -120,7 +120,7 @@ rasterizes every PNG and ICO from the symbol's rectangles, snapping edges to who
 Commit the generated files with the masters; builds use the checked-in assets.
 
 To change the lettering, outline it again from the bundled font
-([video/assets/schibsted-grotesk.ttf](../video/assets/schibsted-grotesk.ttf), [OFL](../video/assets/OFL.txt)), then run
+([video/assets/schibsted-grotesk.ttf](../video/assets/schibsted-grotesk.ttf), [OFL](../video/licenses/font-license.txt)), then run
 `npm run icons`:
 
 ```sh
