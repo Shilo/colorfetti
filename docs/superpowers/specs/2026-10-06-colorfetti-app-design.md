@@ -426,7 +426,7 @@ nearest matching alone or labels the settings panel Nearest.
 
 Colorfetti is the product name. The logo is the approved square C frame (black on light surfaces, off-white on dark surfaces) with
 five confetti pieces and the fixed orange, violet, pink, yellow and teal palette.
-The master is `src/assets/logo.svg`; geometry and HEX values are specified in
+The master is `public/brand/mark-light.svg` (copied to `src/assets/logo.svg` for the app); geometry and HEX values are specified in
 [the brand guide](../../research/2026-10-13-colorfetti-identity.md).
 
 Help, favicon, installed icons, README and social previews share this mark.
@@ -1690,9 +1690,9 @@ caches nothing itself, and it does not open offline. An installed copy loads fro
 tab does, so every deploy reaches it the same way.
 
 - `public/manifest.webmanifest` sets Colorfetti, the approved description, standalone display and the dark splash background. Its relative start address supports the existing deployment path.
-- `npm run icons` generates exports from `src/assets/logo.svg` using `build/brand-assets.mjs`. `node build/brand-assets.mjs --check` verifies exact output and maskable safe-area padding.
+- `npm run icons` generates exports, including the `public/brand/` logos and icon, from `public/brand/mark-light.svg` and `public/brand/wordmark-light.svg` using `build/brand-assets.mjs`. `node build/brand-assets.mjs --check` verifies exact output and maskable safe-area padding.
 - The manifest declares separate ordinary and maskable PNGs at 192px and 512px, plus a separate transparent monochrome icon. Browser tabs use SVG, PNG and a multi-size ICO; Apple home-screen icons are provided at 152px, 167px and 180px. Installation icons use opaque off-white tiles and approved colors; general logos and favicons are transparent light/dark variants with no outer margin.
-- `index.html` links the manifest and platform icons and updates the browser bar for the active theme. Description and Open Graph metadata use the approved copy and 512px icon. Absolute social URLs retain the actual GitHub Pages address.
+- `index.html` links the manifest and platform icons and updates the browser bar for the active theme. Description and Open Graph metadata use the approved copy and the 1280 × 640 `og.png` social preview (`summary_large_image`). Absolute social URLs retain the actual GitHub Pages address.
 - Chrome, Edge and other Chromium browsers, on desktop and Android, tell the page when the
   app can be installed and is not yet. The page keeps that offer and shows Install in the More
   menu; pressing it opens the browser's own install prompt. The offer works once, so the row

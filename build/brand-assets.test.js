@@ -51,7 +51,8 @@ describe('transparent brand exports', () => {
     expect(decoded.bounds).toEqual([0, 0, image.width - 1, image.height - 1]);
   });
   it('keeps the approved exact geometry with a transparent two-unit gap', () => {
-    const svg = read('src/assets/logo.svg').toString();
+    const svg = read('public/brand/mark-light.svg').toString();
+    expect(read('src/assets/logo.svg').toString().replaceAll('\r\n', '\n')).toBe(svg.replaceAll('\r\n', '\n'));
     expect(svg).toContain('viewBox="0 0 30 30"');
     expect(svg).not.toContain('backplate');
     const image = png('src/assets/logo.png'), at = (x, y) => image.pixels.subarray((y * 60 + x) * 4, (y * 60 + x) * 4 + 4).toString('hex');
@@ -107,5 +108,32 @@ describe('installation exports', () => {
     expect(manifest.icons.filter(i => i.purpose === 'any')).toHaveLength(2);
     expect(manifest.icons.filter(i => i.purpose === 'maskable')).toHaveLength(2);
     for (const icon of manifest.icons) expect(read('public/' + icon.src).length).toBeGreaterThan(0);
+  });
+});
+
+describe('public brand kit', () => {
+  const text = path => read(path).toString();
+  it.each([['horizontal', 'horizontal-light'], ['stacked', 'stacked-light']])('%s logos switch only the C and name ink', (dark, light) => {
+    for (const [path, ink, other] of [[dark, 'FFFDF9', '202020'], [light, '202020', 'FFFDF9']]) {
+      const svg = text(`public/brand/${path}.svg`);
+      expect(svg).not.toContain(other);
+      expect(svg.match(new RegExp(`fill="#${ink}"`, 'g'))).toHaveLength(4); // three C pieces and the name
+      for (const color of confetti) expect(svg.toLowerCase()).toContain(`fill="#${color}"`);
+      expect(svg).not.toMatch(/<text|font-family|<image/);
+    }
+  });
+  it('gives the standalone icon its own opaque tile', () => {
+    expect(text('public/brand/icon.svg')).toContain('<rect width="38" height="38" fill="#FFFDF9"/>');
+    const image = png('public/brand/icon.png');
+    expect([image.width, image.height]).toEqual([1024, 1024]);
+    expect(inspect(image).alphas).toEqual([255]);
+  });
+  it('ships one opaque 1280 × 640 social preview under 1 MB, named in the page metadata', () => {
+    const bytes = read('public/og.png');
+    expect(bytes.length).toBeLessThan(1024 * 1024);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes[24], bytes[25]]).toEqual([1280, 640, 8, 2]);
+    const html = text('index.html');
+    for (const tag of ['og:image" content="https://shilo.github.io/colorfetti/og.png"', 'og:image:width" content="1280"',
+      'og:image:height" content="640"', 'og:image:type" content="image/png"', 'og:image:alt"', 'twitter:card" content="summary_large_image"']) expect(html).toContain(tag);
   });
 });

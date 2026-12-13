@@ -9,8 +9,8 @@ const repository = fileURLToPath(new URL('../', import.meta.url));
 function fixture(run) {
   const temporary = mkdtempSync(join(tmpdir(), 'colorfetti-icons-'));
   try {
-    for (const directory of ['build', 'src/assets', 'public']) mkdirSync(join(temporary, directory), { recursive: true });
-    for (const file of ['build/brand-assets.mjs', 'src/assets/logo.svg']) copyFileSync(join(repository, file), join(temporary, file));
+    for (const directory of ['build', 'src/assets', 'public/brand']) mkdirSync(join(temporary, directory), { recursive: true });
+    for (const file of ['build/brand-assets.mjs', 'public/brand/mark-light.svg', 'public/brand/wordmark-light.svg']) copyFileSync(join(repository, file), join(temporary, file));
     const generate = (...args) => spawnSync(process.execPath, [join(temporary, 'build/brand-assets.mjs'), ...args], { encoding: 'utf8' });
     expect(generate().status).toBe(0);
     run(temporary, generate);
@@ -23,7 +23,8 @@ function fixture(run) {
 
 describe('icon generator reproducibility', () => {
   it('verifies a Windows CRLF checkout without rewriting assets', () => fixture((root, generate) => {
-    const files = ['src/assets/logo.svg', 'src/assets/logo-dark.svg', 'public/favicon.svg', 'public/favicon-light.svg', 'public/favicon-dark.svg', 'public/safari-pinned-tab.svg'];
+    const files = ['src/assets/logo.svg', 'src/assets/logo-dark.svg', 'public/favicon.svg', 'public/favicon-light.svg', 'public/favicon-dark.svg', 'public/safari-pinned-tab.svg',
+      'public/brand/mark.svg', 'public/brand/horizontal.svg', 'public/brand/stacked-light.svg', 'public/brand/icon.svg'];
     for (const file of files) {
       const path = join(root, file);
       writeFileSync(path, readFileSync(path, 'utf8').replace(/\r?\n/g, '\r\n'));
@@ -31,7 +32,7 @@ describe('icon generator reproducibility', () => {
     const before = files.map(file => readFileSync(join(root, file)));
     const result = generate('--check');
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('Verified 23 exports');
+    expect(result.stdout).toContain('Verified 31 exports');
     for (const [index, file] of files.entries()) expect(readFileSync(join(root, file))).toEqual(before[index]);
   }));
 

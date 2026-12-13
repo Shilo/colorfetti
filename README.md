@@ -1,20 +1,20 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="src/assets/logo-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="src/assets/logo.svg">
-  <img src="src/assets/logo.svg" width="152" height="152" alt="Colorfetti: a C frame with five colorful confetti pieces">
-</picture>
+<h1 align="center">
+  <a href="https://shilo.github.io/colorfetti/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/brand/stacked.svg">
+      <img src="public/brand/stacked-light.svg" width="224" alt="Colorfetti">
+    </picture>
+  </a>
+</h1>
 
-# Colorfetti
-
-Throw your pixels a palette party. Recolor images and animations.
+**Throw your pixels a palette party. Recolor images and animations.**
 
 Colorfetti is a browser-based palette recoloring tool for images, sprites and animated
 GIFs. Generate a palette from your artwork, choose a preset, or import and edit your
 own. Optional 1-bit styles offer two-color effects. Images stay on your device.
 
-**[Open Colorfetti](https://shilo.github.io/colorfetti/)**
-
-**[Watch trailer](https://shilo.github.io/colorfetti/colorfetti-trailer.mp4)**
+**[Open Colorfetti](https://shilo.github.io/colorfetti/)** · [Watch trailer](https://shilo.github.io/colorfetti/colorfetti-trailer.mp4) ·
+[Palettes](docs/palettes.md) · [Styles](docs/styles.md) · [Brand assets](docs/brand.md)
 
 [![Watch the 30-second Colorfetti trailer](public/colorfetti-trailer-poster.png)](https://shilo.github.io/colorfetti/colorfetti-trailer.mp4)
 
@@ -67,7 +67,7 @@ npm run dev
 
 `npm test` runs the unit tests, `npm run build` writes the site to `dist/`.
 
-`npm run icons` regenerates the production favicon and app icons from [the approved logo](src/assets/logo.svg). [Brand guide](docs/research/2026-10-13-colorfetti-identity.md).
+`npm run icons` regenerates the logos, favicons and app icons from the SVG masters in [public/brand/](public/brand/), and `npm run social` redraws the social preview. See [Brand assets](docs/brand.md) and the [brand guide](docs/research/2026-10-13-colorfetti-identity.md).
 
 `node bench/palette-qa.mjs dist` checks the built app through real controls, including independently decoded palette exports, cross-tab storage changes, GIF comparison during pending conversion, and all twelve 1-bit color pairs with all eleven styles. Set `BASE_REF` to the pre-feature Git revision when running this compatibility check after committing the feature.
 

@@ -1,4 +1,5 @@
-// Production icon exports from the approved SVG. No image-processing dependency.
+// Brand exports from the two SVG masters in public/brand/. No image-processing dependency.
+// mark-light.svg holds the symbol geometry; wordmark-light.svg holds the outlined name.
 // node build/brand-assets.mjs [--check]
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +8,8 @@ import { deflateSync } from 'node:zlib';
 const root = new URL('../', import.meta.url);
 // Git may check out SVG text with CRLF on Windows. Line endings are not artwork.
 const svgText = text => text.replaceAll('\r\n', '\n');
-const source = svgText(readFileSync(new URL('src/assets/logo.svg', root), 'utf8'));
+const source = svgText(readFileSync(new URL('public/brand/mark-light.svg', root), 'utf8'));
+const wordmark = svgText(readFileSync(new URL('public/brand/wordmark-light.svg', root), 'utf8'));
 const check = process.argv.includes('--check');
 const rects = [...source.matchAll(/<rect\b([^>]+)\/>/g)].map(([, text]) => {
   const attrs = Object.fromEntries([...text.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
@@ -99,8 +101,49 @@ const darkSource = source.replaceAll('fill="#202020"', `fill="${frameDark}"`);
 const adaptiveSource = source.replace('<title>Colorfetti</title>', '<title>Colorfetti</title>\n  <style>.frame{fill:#202020}@media(prefers-color-scheme:dark){.frame{fill:#FFFDF9}}</style>')
   .replaceAll('fill="#202020"', 'class="frame" fill="#202020"');
 const monochromeSource = source.replace(/fill="#[\da-f]{6}"/gi, 'fill="#202020"');
+// Lockups. The name sits beside or below the symbol, both in the C's ink.
+const [wordX, wordY, wordWidth, wordHeight] = wordmark.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+const capHeight = Number(wordmark.match(/data-cap-height="([^"]+)"/)[1]);
+const wordPath = wordmark.match(/<path fill="#202020" d="([^"]+)"\/>/)[1];
+const markRects = source.match(/<rect\b[^>]+\/>/g);
+const unit = n => +n.toFixed(2);
+function lockup(layout, ink) {
+  // Horizontal: 32-unit lettering whose cap height centers on the 30-unit symbol, 7 units away.
+  // Stacked: 22-unit lettering whose capitals start 8 units below the symbol.
+  const size = layout === 'horizontal' ? 32 : 22, k = size / 100, width = wordWidth * k;
+  const baseline = layout === 'horizontal' ? 15 + capHeight * k / 2 : 38 + capHeight * k;
+  const wordLeft = layout === 'horizontal' ? 37 : 0, markLeft = layout === 'horizontal' ? 0 : unit((width - 30) / 2);
+  const viewWidth = unit(layout === 'horizontal' ? 37 + width : width);
+  const viewHeight = unit(layout === 'horizontal' ? 30 : baseline + (wordY + wordHeight) * k);
+  const mark = markRects.map(rect => '    ' + rect.replace('fill="#202020"', `fill="${ink}"`)).join('\n');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewWidth} ${viewHeight}">
+  <title>Colorfetti</title>
+  <g transform="translate(${markLeft} 0)" shape-rendering="crispEdges">
+${mark}
+  </g>
+  <path transform="translate(${unit(wordLeft - wordX * k)} ${unit(baseline)}) scale(${k})" fill="${ink}" d="${wordPath}"/>
+</svg>
+`;
+}
+// The icon carries its own off-white tile, with the installed-icon padding (4 of 38 units).
+const iconSource = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" shape-rendering="crispEdges">
+  <title>Colorfetti</title>
+  <rect width="38" height="38" fill="${background}"/>
+  <g transform="translate(4 4)">
+${markRects.map(rect => '    ' + rect).join('\n')}
+  </g>
+</svg>
+`;
 const outputs = new Map([
+  ['src/assets/logo.svg', Buffer.from(source)],
   ['src/assets/logo-dark.svg', Buffer.from(darkSource)],
+  ['public/brand/mark.svg', Buffer.from(darkSource)],
+  ['public/brand/horizontal.svg', Buffer.from(lockup('horizontal', frameDark))],
+  ['public/brand/horizontal-light.svg', Buffer.from(lockup('horizontal', '#202020'))],
+  ['public/brand/stacked.svg', Buffer.from(lockup('stacked', frameDark))],
+  ['public/brand/stacked-light.svg', Buffer.from(lockup('stacked', '#202020'))],
+  ['public/brand/icon.svg', Buffer.from(iconSource)],
+  ['public/brand/icon.png', png(1024, { installed: true })],
   ['public/favicon.svg', Buffer.from(adaptiveSource)],
   ['public/favicon-light.svg', Buffer.from(source)],
   ['public/favicon-dark.svg', Buffer.from(darkSource)],

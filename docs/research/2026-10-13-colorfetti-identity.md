@@ -55,7 +55,7 @@ The five confetti colors give the mark a bright, playful personality against the
 
 ## Consistent use
 
-The favicon, installed app icons, Help branding, README artwork and social previews derive from [one SVG master](../../src/assets/logo.svg). Pair the icon with the exact name **Colorfetti**; in-app text uses the app's existing typography.
+The favicon, installed app icons, Help branding, README artwork and social previews derive from [one SVG master](../../public/brand/mark-light.svg). Pair the icon with the exact name **Colorfetti**; in-app text uses the app's existing typography. The horizontal and stacked logos pair the mark with the name outlined from Schibsted Grotesk 500 ([wordmark master](../../public/brand/wordmark-light.svg)); [brand.md](../brand.md) is the public asset page.
 
 A live recoloring demonstration may use the logo geometry as example artwork. Public brand assets use the fixed palette above.
 
@@ -75,18 +75,20 @@ An optional separate monochrome PNG and Safari pinned-tab SVG preserve the silho
 
 | Surface | Files and sizes |
 | --- | --- |
-| Master, Help and README | `src/assets/logo.svg` and generated `src/assets/logo-dark.svg`, tightly cropped 30 × 30 grid |
+| Masters | `public/brand/mark-light.svg` (tightly cropped 30 × 30 grid) and `public/brand/wordmark-light.svg` |
+| Help | Generated `src/assets/logo.svg` and `src/assets/logo-dark.svg` |
+| Logos and icon | Generated `public/brand/` horizontal, stacked and mark SVGs (dark-background default, `-light` for light backgrounds), `icon.svg` and 1024px `icon.png` |
 | Browser tabs | Adaptive `public/favicon.svg`; explicit `favicon-light.svg` / `favicon-dark.svg`; light/dark PNGs at 16, 32 and 48px; light/dark ICOs with 16, 32 and 48px frames |
 | Installed PWA, desktop and Android | `public/pwa-192x192.png`, `public/pwa-512x512.png` |
 | Android adaptive masks | `public/maskable-icon-192x192.png`, `public/maskable-icon-512x512.png` |
 | iPhone and iPad home screen | `public/apple-touch-icon-152x152.png`, `public/apple-touch-icon-167x167.png`, `public/apple-touch-icon-180x180.png` |
-| Social link preview | `public/pwa-512x512.png` |
+| Social link preview | `public/og.png`, 1280 × 640, drawn by `build/social-preview.mjs`; the same file is GitHub's repository preview |
 | Recoloring example artwork | `src/assets/logo.png` and `src/assets/logo-dark.png`, tightly cropped transparent 60 × 60 PNGs |
 | Monochrome surfaces | `public/monochrome-192x192.png` and `public/safari-pinned-tab.svg` |
 
 The example starts with the selected transparent theme artwork. Conversion controls process its occupied pixels; its unoccupied gaps remain transparent. Installed brand exports retain their fixed colors and dedicated background.
 
-Run `npm run icons` to regenerate exports from the master. Run `node build/brand-assets.mjs --check` to verify all 23 generated exports, reproducibility and the maskable safe area. Raster edges snap to whole pixels without introducing blended colors. At small sizes, pixel rounding necessarily changes some measured widths by a pixel; the master proportions remain unchanged.
+Run `npm run icons` to regenerate exports from the masters. Run `node build/brand-assets.mjs --check` to verify all 31 generated exports, reproducibility and the maskable safe area. Raster edges snap to whole pixels without introducing blended colors. At small sizes, pixel rounding necessarily changes some measured widths by a pixel; the master proportions remain unchanged.
 
 All generated files come from the transparent master. Regeneration also verifies cropped bounds and maskable safe-area containment. The suite follows [manifest icon guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/icons) and [Apple's web clip icon guidance](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html). Operating systems can still apply user-selected icon effects. Installed-device testing is needed to verify each platform's presentation; this is not a native App Store icon package.
 

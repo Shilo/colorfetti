@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "icons": "node build/brand-assets.mjs",
+    "social": "node build/social-preview.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
