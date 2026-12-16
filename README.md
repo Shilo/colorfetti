@@ -83,4 +83,4 @@ Trailer video music from **[Cinematic Trailer Music - Collection](https://gregor
 
 ## License
 
-[MIT](LICENSE). Third-party assets keep their own licenses: the trailer music (credited above), the font and artwork used for the trailer (see [`video/CREDITS.txt`](video/CREDITS.txt) and [`video/licenses/`](video/licenses/)), and the test artwork in `bench/`, some of it CC BY or CC BY-SA (see its [credits](bench/keep-real-art-study/cohort/CREDITS.md)). Notices for what the app itself ships are in [`public/THIRD-PARTY-NOTICES.txt`](public/THIRD-PARTY-NOTICES.txt).
+[MIT](LICENSE) · [Terms & privacy](https://github.com/Shilo/Shilo/blob/main/TERMS.md). Third-party assets keep their own licenses: the trailer music (credited above), the font and artwork used for the trailer (see [`video/CREDITS.txt`](video/CREDITS.txt) and [`video/licenses/`](video/licenses/)), and the test artwork in `bench/`, some of it CC BY or CC BY-SA (see its [credits](bench/keep-real-art-study/cohort/CREDITS.md)). Notices for what the app itself ships are in [`public/THIRD-PARTY-NOTICES.txt`](public/THIRD-PARTY-NOTICES.txt).
