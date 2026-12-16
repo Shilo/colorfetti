@@ -2,9 +2,11 @@
 
 ## Approved description
 
-**Throw your pixels a palette party.** Recolor images and animations.
+**Throw your pixels a palette party.** A palette recoloring tool for images, sprites and animated GIFs: generate a palette from your artwork, choose a preset or import your own, then save the result, all in your browser.
 
-Use this exact copy in Help, the README, search and social metadata, and app installation metadata. The first sentence connects pixels, palette selection and celebration through alliteration. The second states the app's purpose plainly. “Animations” keeps the brand open to future formats; it does not change the current import or export implementation.
+Use this exact copy for the first paragraph of the README, the GitHub About text, search and social metadata, and app installation metadata. The first sentence is the catchphrase. The second says what kind of product Colorfetti is and what you can do with it.
+
+Where space is tight, follow the catchphrase with the short line **Recolor images and animations.** Use it only in Help, the social preview image and the trailer.
 
 Lead feature descriptions with generating, choosing, importing and editing palettes.
 Describe 1-bit as an optional mode for two-color effects after the palette workflow.
@@ -16,7 +18,7 @@ limits.** In 1-bit, use **Palette: Pick a color pair or choose your own colors.*
 
 ## Writing approach
 
-Keep functional interface instructions short and direct. Confetti wordplay belongs in the approved brand line, where the following sentence supplies the meaning. Describe automatic, preset and custom palettes in feature explanations rather than adding them to the short product description.
+Keep functional interface instructions short and direct. Confetti wordplay belongs in the approved brand line, where the following sentence supplies the meaning. Keep the short line free of feature details; the full description covers them.
 
 [NN/g's homepage guidance](https://www.nngroup.com/articles/homepage-design-principles/) recommends making a site's purpose immediately clear. [Apple's product-page guidance](https://developer.apple.com/app-store/product-page/) emphasizes a concise, informative opening and a useful first sentence. The approved pairing follows these principles while keeping Colorfetti's playful character.
 

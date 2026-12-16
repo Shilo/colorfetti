@@ -1,7 +1,7 @@
 {
   "name": "Colorfetti",
   "short_name": "Colorfetti",
-  "description": "Throw your pixels a palette party. Recolor images and animations.",
+  "description": "Throw your pixels a palette party. A palette recoloring tool for images, sprites and animated GIFs: generate a palette from your artwork, choose a preset or import your own, then save the result, all in your browser.",
   "start_url": "./",
   "display": "standalone",
   "theme_color": "#17181d",
