@@ -600,7 +600,8 @@ picked in the More menu), so
 the two chosen colors are the only strong colors on screen. The one exception is Reset in
 the Style panel, which throws settings away and is tinted to say so (see "Style panel"). Icons are 7×7 one-bit pixel
 glyphs. The wordmark and empty-state heading use Pixelify Sans; everything else uses
-Schibsted Grotesk. Both load from Google Fonts with system fallbacks.
+Schibsted Grotesk, served with the app from `src/assets/fonts/` with system fallbacks. No font
+loads from another site.
 
 ### Fitting the wall to the screen
 
@@ -903,9 +904,9 @@ narrowest phone.
 ### The More menu
 
 The More button is the last button in the top bar, at every width. It opens a small menu
-that drops down below it, lined up with its right edge, with four or five rows, each an
+that drops down below it, lined up with its right edge, with five or six rows, each an
 icon and a word or two. The rows are in three groups with a thin line between them: what
-the app is set to (the theme, Install), what tells about it (Help, GitHub), and what
+the app is set to (the theme, Install), what tells about it (Help, GitHub, Terms & privacy), and what
 throws things away (Reset settings).
 
 - Dark mode or Light mode, first: switches to the theme it names, which is always the one
@@ -917,6 +918,7 @@ throws things away (Reset settings).
 - Help: closes the menu and opens the help (see "Help and welcome").
 - GitHub: opens `https://github.com/Shilo/colorfetti` in a new tab. A second, muted icon at the
   right end of the row, an arrow leaving a box, shows that the link leaves the app.
+- Terms & privacy: opens the shared terms page in a new tab, with the same leaving icon.
 - Reset settings, last, in the Reset color: closes the menu and asks "Reset all settings?" in a
   small dialog in the middle of a dimmed screen, with one line saying that colors, styles
   and theme return to their defaults and, after an empty line, that the images stay, then Cancel and Reset side by

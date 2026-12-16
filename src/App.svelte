@@ -1208,6 +1208,9 @@
   <a class="btn glass-btn" href="https://github.com/Shilo/colorfetti" target="_blank" rel="noopener">
     <PixelIcon name="github" />GitHub<PixelIcon name="out" />
   </a>
+  <a class="btn glass-btn" href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener">
+    <PixelIcon name="terms" />Terms & privacy<PixelIcon name="out" />
+  </a>
   <hr />
   <button class="btn undo glass-btn" onclick={() => { more.close(); deleteImports = false; confirm.showModal(); }}><PixelIcon name="reset" />Reset settings</button>
 </dialog>
