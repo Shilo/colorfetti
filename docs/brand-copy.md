@@ -2,9 +2,9 @@
 
 ## Approved description
 
-**Throw your pixels a palette party.** A palette recoloring tool for images, sprites and animated GIFs: generate a palette from your artwork, choose a preset or import your own, then save the result, all in your browser.
+**Throw your pixels a palette party.** Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.
 
-Use this exact copy for the first paragraph of the README, the GitHub About text, search and social metadata, and app installation metadata. The first sentence is the catchphrase. The second says what kind of product Colorfetti is and what you can do with it.
+Use this exact copy for the first paragraph of the README, the GitHub About text, search and social metadata, and app installation metadata. The first sentence is the catchphrase. The second says directly what you can do with Colorfetti.
 
 Where space is tight, follow the catchphrase with the short line **Recolor images and animations.** Use it only in Help, the social preview image and the trailer.
 

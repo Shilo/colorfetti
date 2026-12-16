@@ -7,7 +7,7 @@
   </a>
 </h1>
 
-**Throw your pixels a palette party.** A palette recoloring tool for images, sprites and animated GIFs: generate a palette from your artwork, choose a preset or import your own, then save the result, all in your browser.
+**Throw your pixels a palette party.** Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.
 
 **[Open Colorfetti](https://shilo.github.io/colorfetti/)** · [Watch trailer](https://shilo.github.io/colorfetti/colorfetti-trailer.mp4) · [Palettes](docs/palettes.md) · [Styles](docs/styles.md) · [Brand assets](docs/brand.md)
 

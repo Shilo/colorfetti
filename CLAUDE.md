@@ -1,6 +1,6 @@
 # Colorfetti
 
-Throw your pixels a palette party. A palette recoloring tool for images, sprites and animated GIFs: generate a palette from your artwork, choose a preset or import your own, then save the result, all in your browser.
+Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.
 
 Colorfetti recolors images, sprites and animated GIFs with automatic, preset or custom palettes. Palette recoloring is the primary workflow; 1-bit styles are an optional mode for two-color effects. It runs entirely in the browser, with full palettes of 1–256 unique opaque RGB colors. The 1-bit family uses two chosen colors, either of which can be None (transparent). There is no backend and nothing is uploaded.
 
