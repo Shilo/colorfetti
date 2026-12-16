@@ -1,39 +1,36 @@
 # Colorfetti brand assets
 
-Use these logos and icons to link to Colorfetti, feature it on your site, or write about it. Every download link opens
-the file from [shilo.github.io/colorfetti](https://shilo.github.io/colorfetti/). Save a copy to your own site instead of
-hot-linking it.
+Use these files to link to Colorfetti, feature it in a project, or write about it.
 
 ## Logos
 
-The logos have transparent backgrounds. Choose the file that matches the surface behind it: the `-light` files are for
-light backgrounds. The previews below follow your GitHub theme.
+All logos have transparent backgrounds. The previews follow your theme. Choose the `-light` file for a light background and the plain filename for a dark one.
 
-| Logo | Best for | Download |
+| Preview | Best for | Download |
 | --- | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/horizontal.svg"><img src="../public/brand/horizontal-light.svg" width="216" alt="Colorfetti horizontal logo"></picture> | Headers, footers, sponsor rows and text links | [Dark background](https://shilo.github.io/colorfetti/brand/horizontal.svg) · [Light background](https://shilo.github.io/colorfetti/brand/horizontal-light.svg) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/stacked.svg"><img src="../public/brand/stacked-light.svg" width="140" alt="Colorfetti stacked logo"></picture> | Centered placements, cards and README headers | [Dark background](https://shilo.github.io/colorfetti/brand/stacked.svg) · [Light background](https://shilo.github.io/colorfetti/brand/stacked-light.svg) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/mark.svg"><img src="../public/brand/mark-light.svg" width="64" alt="Colorfetti symbol"></picture> | The symbol alone, where the name already appears nearby | [Dark background](https://shilo.github.io/colorfetti/brand/mark.svg) · [Light background](https://shilo.github.io/colorfetti/brand/mark-light.svg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/horizontal.svg"><img src="../public/brand/horizontal-light.svg" width="216" alt="Colorfetti horizontal logo"></picture> | Headers, footers, sponsor rows and text links | Dark background [SVG](https://shilo.github.io/colorfetti/brand/horizontal.svg)<br>Light background [SVG](https://shilo.github.io/colorfetti/brand/horizontal-light.svg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/stacked.svg"><img src="../public/brand/stacked-light.svg" width="140" alt="Colorfetti stacked logo"></picture> | Centered placements, cards and README headers | Dark background [SVG](https://shilo.github.io/colorfetti/brand/stacked.svg)<br>Light background [SVG](https://shilo.github.io/colorfetti/brand/stacked-light.svg) |
 
 ## Icons
 
-The app icon carries its own off-white tile, so it works on any surface.
+The app icon has its own off-white background. The symbol and favicon are transparent.
 
-| Icon | Best for | Download |
+| Preview | Best for | Download |
 | --- | --- | --- |
-| <img src="../public/brand/icon.svg" width="80" alt="Colorfetti icon"> | Avatars, app tiles and square links at 32 px and larger | [SVG](https://shilo.github.io/colorfetti/brand/icon.svg) · [PNG, 1024 px](https://shilo.github.io/colorfetti/brand/icon.png) · [PNG, 512 px](https://shilo.github.io/colorfetti/pwa-512x512.png) · [PNG, 192 px](https://shilo.github.io/colorfetti/pwa-192x192.png) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/favicon-dark.svg"><img src="../public/favicon-light.svg" width="32" alt="Colorfetti favicon"></picture> | Favicons and inline icons from 16 to 48 px, transparent, with a dark or light C | [SVG, adaptive](https://shilo.github.io/colorfetti/favicon.svg) · [ICO, 16 to 48 px](https://shilo.github.io/colorfetti/favicon.ico) · [PNG, 16 px](https://shilo.github.io/colorfetti/favicon-16x16.png) · [32 px](https://shilo.github.io/colorfetti/favicon-32x32.png) · [48 px](https://shilo.github.io/colorfetti/favicon-48x48.png) · [Dark-background ICO](https://shilo.github.io/colorfetti/favicon-dark.ico) |
-| <img src="../public/maskable-icon-192x192.png" width="64" alt="Colorfetti maskable icon"> | Home-screen and launcher icons that the platform crops | [Apple touch, 180 px](https://shilo.github.io/colorfetti/apple-touch-icon-180x180.png) · [Maskable, 512 px](https://shilo.github.io/colorfetti/maskable-icon-512x512.png) · [192 px](https://shilo.github.io/colorfetti/maskable-icon-192x192.png) |
+| <img src="../public/brand/icon.svg" width="80" alt="Colorfetti icon"> | Avatars, app tiles and square links at 32 px and larger | [SVG](https://shilo.github.io/colorfetti/brand/icon.svg) · [PNG 1024 px](https://shilo.github.io/colorfetti/brand/icon.png) · [512 px](https://shilo.github.io/colorfetti/pwa-512x512.png) · [192 px](https://shilo.github.io/colorfetti/pwa-192x192.png) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/mark.svg"><img src="../public/brand/mark-light.svg" width="64" alt="Colorfetti symbol"></picture> | The symbol alone, where the name already appears nearby | Dark background [SVG](https://shilo.github.io/colorfetti/brand/mark.svg)<br>Light background [SVG](https://shilo.github.io/colorfetti/brand/mark-light.svg) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../public/favicon-dark.svg"><img src="../public/favicon-light.svg" width="32" alt="Colorfetti favicon"></picture> | Favicons and inline icons from 16 to 48 px, transparent, with a dark or light C | [Adaptive SVG](https://shilo.github.io/colorfetti/favicon.svg) · [ICO 16 to 48 px](https://shilo.github.io/colorfetti/favicon.ico) · [PNG 16 px](https://shilo.github.io/colorfetti/favicon-16x16.png) · [32 px](https://shilo.github.io/colorfetti/favicon-32x32.png) · [48 px](https://shilo.github.io/colorfetti/favicon-48x48.png) · [Dark-background ICO](https://shilo.github.io/colorfetti/favicon-dark.ico) |
+| <img src="../public/maskable-icon-192x192.png" width="64" alt="Colorfetti maskable icon"> | Home-screen and launcher icons that the platform crops | [Apple touch icon, 180 px](https://shilo.github.io/colorfetti/apple-touch-icon-180x180.png) · [Maskable, 512 px](https://shilo.github.io/colorfetti/maskable-icon-512x512.png) · [192 px](https://shilo.github.io/colorfetti/maskable-icon-192x192.png) |
 
 ## Social preview
 
-<img src="../public/og.png" width="480" alt="The Colorfetti logo among colorful confetti, above the line Throw your pixels a palette party. Recolor images and animations.">
+The website and the GitHub repository share this 1280 × 640 image. [Download PNG](https://shilo.github.io/colorfetti/og.png).
 
-A 1280 × 640 banner for articles, link cards and announcements. [Download PNG](https://shilo.github.io/colorfetti/og.png).
+<img src="../public/og.png" alt="The Colorfetti logo among colorful confetti, above the line Throw your pixels a palette party. Recolor images and animations." width="640">
 
 ## Colors
 
-| Color | Hex | Use |
+| Name | Hex | Use |
 | --- | --- | --- |
 | Black | `#202020` | C and name on light backgrounds |
 | Off-white | `#FFFDF9` | C and name on dark backgrounds; icon tile |
@@ -44,46 +41,42 @@ A 1280 × 640 banner for articles, link cards and announcements. [Download PNG](
 | Yellow | `#F4C340` | Lower confetti bar |
 | Night | `#17181D` | Social preview and installed-app splash background |
 
-The five confetti colors always keep their places in the symbol. Only the C and the name change between dark and light
-versions.
-
 ## Link to Colorfetti
 
-Save both horizontal logos to your site's `/brand/` folder. This example follows the visitor's system theme. If your
-site has its own theme switch, use the file that matches the actual background instead.
+Save both horizontal SVGs in your site's `/brand/` folder. This link follows the reader's color preference. If your header stays dark in both themes, use `horizontal.svg` throughout.
 
 ```html
 <a href="https://shilo.github.io/colorfetti/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="/brand/horizontal.svg" />
-    <img src="/brand/horizontal-light.svg" alt="Colorfetti" width="162" height="30" />
+    <source media="(prefers-color-scheme: dark)" srcset="/brand/horizontal.svg">
+    <img src="/brand/horizontal-light.svg" alt="Colorfetti" width="162" height="30">
   </picture>
 </a>
 ```
 
-When you don't know the background, use the icon:
+For a square link, save `icon.svg` in the same folder.
 
 ```html
-<a href="https://shilo.github.io/colorfetti/"><img src="/brand/icon.svg" alt="Colorfetti" width="48" height="48" /></a>
+<a href="https://shilo.github.io/colorfetti/">
+  <img src="/brand/icon.svg" alt="Colorfetti" width="48" height="48">
+</a>
 ```
 
 ## Usage guidelines
 
-- Write the name as **Colorfetti**: one word, capital C, lowercase f.
-- Leave clear space around the logo at least as wide as the C's stroke, one fifth of the symbol's height.
-- Scale the files evenly. Don't stretch, rotate, outline, shadow, filter or recolor them, and don't rearrange the
-  confetti.
-- The horizontal and stacked logos already spell the name, so don't add it again beside them.
-- Place logos on plain backgrounds where they stay readable, not on busy photos or patterns.
-- Don't suggest that Colorfetti sponsors, endorses or is part of your product, and don't use these marks as your own
-  logo.
+- Write **Colorfetti** as one word with a capital C.
+- Leave at least the width of the C's stroke clear around the artwork.
+- Keep the proportions and colors intact. Don't stretch, rotate, recolor or add effects to the artwork.
+- Use a plain background with enough contrast. Use the icon if the name would be too small.
+- Don't use the artwork as your own mark or suggest that Colorfetti endorses or sponsors your project.
 
-Colorfetti is [MIT-licensed](../LICENSE). Questions about using the brand?
-[Open an issue](https://github.com/Shilo/colorfetti/issues).
+Colorfetti uses the [MIT license](../LICENSE). For questions about the artwork, [open an issue](https://github.com/Shilo/colorfetti/issues/new).
 
 ---
 
 ## Maintaining the brand artwork
+
+The five confetti colors always keep their places in the symbol. Only the C and the name change between dark and light versions.
 
 This section is for contributors. The [brand guide](research/2026-10-13-colorfetti-identity.md) records the approved
 identity, its geometry and the reasoning behind the icon suite.
