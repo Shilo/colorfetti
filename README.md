@@ -7,7 +7,7 @@
   </a>
 </h1>
 
-**Throw your pixels a palette party. Recolor images and animations.**
+**Throw your pixels a palette party.** Recolor images and animations.
 
 Colorfetti is a browser-based palette recoloring tool for images, sprites and animated
 GIFs. Generate a palette from your artwork, choose a preset, or import and edit your

@@ -2,7 +2,7 @@
 
 ## Approved description
 
-**Throw your pixels a palette party. Recolor images and animations.**
+**Throw your pixels a palette party.** Recolor images and animations.
 
 Use this exact copy in Help, the README, search and social metadata, and app installation metadata. The first sentence connects pixels, palette selection and celebration through alliteration. The second states the app's purpose plainly. “Animations” keeps the brand open to future formats; it does not change the current import or export implementation.
 
