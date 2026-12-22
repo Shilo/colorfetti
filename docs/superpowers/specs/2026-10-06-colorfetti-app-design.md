@@ -11,10 +11,10 @@ draw, for which the app waits at most 1.5 seconds.
 
 A Language row in the More menu, after the theme, names the language in use at its right
 end. It opens a list in place of the menu's other rows, drawn as they are, and closes it
-again. The list starts with Browser language, which names the language it gives, then has
+again. The list starts with Automatic, which names the language it gives, then has
 the languages in their own names; a check marks the pick. Picking closes the menu, as every
 row does, and the up and down arrow keys move through the list. A pick is kept under the
-`localStorage` key `colorfetti-locale`, separate from the settings; Browser language and
+`localStorage` key `colorfetti-locale`, separate from the settings; Automatic and
 Reset settings remove it.
 Text changes in place, without a reload, and images and settings stay.
 
