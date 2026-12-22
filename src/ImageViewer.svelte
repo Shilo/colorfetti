@@ -1,5 +1,6 @@
 <script>
   import { untrack } from 'svelte';
+  import { t } from 'whisper-i18n/svelte';
   import Tile from './Tile.svelte';
   import PixelIcon from './PixelIcon.svelte';
   import { tooltip } from './lib/tooltip.js';
@@ -54,31 +55,31 @@
 
 <!-- A native top-layer dialog gives fullscreen image inspection without requiring
      browser fullscreen permission or leaving the app's keyboard focus unmanaged. -->
-<dialog class="image-viewer" bind:this={dialog} aria-label="Image preview" tabindex="-1"
+<dialog class="image-viewer" bind:this={dialog} aria-label={t('viewer.title')} tabindex="-1"
   style:--canvas-grid-step={`${grid.step}px`}
   style:background-position={`${(width - fit.width * view.scale) / 2 + view.x}px ${(height - fit.height * view.scale) / 2 + view.y}px`}
   use:navigation.attach={{ width, height, imageWidth: fit.width, imageHeight: fit.height }}
   onclose={() => { spaceHeld = false; imageHeld = false; navigation.cancel(); onclose?.(); }}>
-  <div class="viewer-zoom viewer-tools glass-card" role="group" aria-label="Preview zoom">
-    <button class="btn glass-btn icon-only" onclick={() => navigation.stepZoom(-1)} disabled={view.scale <= MIN_VIEWER_ZOOM} aria-label="Zoom out" use:tooltip={'Zoom out. (−)'}>−</button>
-    <button class="btn glass-btn icon-only" onclick={() => navigation.reset()} disabled={view.scale === 1 && view.x === 0 && view.y === 0} aria-label="Fit image" use:tooltip={'Fit the whole image. (0)'}><PixelIcon name="fit" /></button>
-    <button class="btn glass-btn icon-only" onclick={() => navigation.stepZoom(1)} disabled={view.scale >= MAX_VIEWER_ZOOM} aria-label="Zoom in" use:tooltip={'Zoom in. (+)'}>+</button>
+  <div class="viewer-zoom viewer-tools glass-card" role="group" aria-label={t('viewer.zoom')}>
+    <button class="btn glass-btn icon-only" onclick={() => navigation.stepZoom(-1)} disabled={view.scale <= MIN_VIEWER_ZOOM} aria-label={t('viewer.zoomOut')} use:tooltip={t('viewer.zoomOutHint')}>−</button>
+    <button class="btn glass-btn icon-only" onclick={() => navigation.reset()} disabled={view.scale === 1 && view.x === 0 && view.y === 0} aria-label={t('viewer.fit')} use:tooltip={t('viewer.fitHint')}><PixelIcon name="fit" /></button>
+    <button class="btn glass-btn icon-only" onclick={() => navigation.stepZoom(1)} disabled={view.scale >= MAX_VIEWER_ZOOM} aria-label={t('viewer.zoomIn')} use:tooltip={t('viewer.zoomInHint')}>+</button>
   </div>
-  <nav class="viewer-workspace" aria-label="Preview controls">
-    <div class="viewer-tools glass-card" role="group" aria-label="Image actions">
-      {#if onsave}<button class="btn glass-btn glass-btn--primary icon-only" onclick={onsave} disabled={exportDisabled} aria-label="Save image" use:tooltip={'Save the converted image at its original size.'}><PixelIcon name="save" /></button>{/if}
-      {#if oncopy}<button class="btn glass-btn icon-only" onclick={oncopy} disabled={exportDisabled} aria-label="Copy image" use:tooltip={'Copy the converted image as a PNG.'}><PixelIcon name="copy" /></button>{/if}
+  <nav class="viewer-workspace" aria-label={t('viewer.controls')}>
+    <div class="viewer-tools glass-card" role="group" aria-label={t('image.actions')}>
+      {#if onsave}<button class="btn glass-btn glass-btn--primary icon-only viewer-save" onclick={onsave} disabled={exportDisabled} aria-label={t('app.saveImage')} use:tooltip={t('app.saveHint')}><PixelIcon name="save" /></button>{/if}
+      {#if oncopy}<button class="btn glass-btn icon-only" onclick={oncopy} disabled={exportDisabled} aria-label={t('viewer.copy')} use:tooltip={t('viewer.copyHint')}><PixelIcon name="copy" /></button>{/if}
       <button class="btn glass-btn icon-only viewer-compare" aria-pressed={!originalVisible}
-        aria-label={originalVisible ? 'Show converted image' : 'Show original image'}
-        onclick={() => (converted = !converted)} use:tooltip={originalVisible ? 'Show the converted image.' : 'Show the original image.'}>
+        aria-label={originalVisible ? t('viewer.showConverted') : t('viewer.showOriginal')}
+        onclick={() => (converted = !converted)} use:tooltip={originalVisible ? t('viewer.showConvertedHint') : t('viewer.showOriginalHint')}>
         <PixelIcon name="swap" />
       </button>
     </div>
-    <button class="btn glass-btn icon-only viewer-close" onclick={() => dialog.close()} aria-label="Close preview" use:tooltip={'Close preview.'}><PixelIcon name="x" /></button>
+    <button class="btn glass-btn icon-only viewer-close" onclick={() => dialog.close()} aria-label={t('viewer.close')} use:tooltip={t('viewer.closeHint')}><PixelIcon name="x" /></button>
   </nav>
   <div class="viewer-art" class:is-zoomed={view.scale > 1} class:is-dragging={view.dragging} bind:clientWidth={width} bind:clientHeight={height}>
     <div class="viewer-tile" style:width="{fit.width}px" style:transform={`translate(${view.x}px, ${view.y}px) scale(${view.scale})`}>
-      <Tile {item} {first} {second} {style} {set} {family} {palette} {palettePending} {analysisPending} {alphaCut} {alphaMode} {metric} {maxColors} {cleanup} {dither} {ditherStrength} {onpalettestatus} {paletteRetry} {colorUsageLabel} {colorUsagePending} {inspectionScale} flipped={originalVisible} activationLabel={`Close preview of ${item.name}`} inset={0} aspect={fit.width / fit.height} />
+      <Tile {item} {first} {second} {style} {set} {family} {palette} {palettePending} {analysisPending} {alphaCut} {alphaMode} {metric} {maxColors} {cleanup} {dither} {ditherStrength} {onpalettestatus} {paletteRetry} {colorUsageLabel} {colorUsagePending} {inspectionScale} flipped={originalVisible} activationLabel={t('viewer.closeOf', { name: item.name })} inset={0} aspect={fit.width / fit.height} />
     </div>
   </div>
   <!-- Keep feedback in the top-layer dialog; the page-level toast is inert while this viewer is open. -->
@@ -86,6 +87,6 @@
     role="status" aria-atomic="true" hidden={!busy && !message && !paletteFailureNotice}>
     {#if busy}<span class="spin" aria-hidden="true"></span>{/if}
     <span class="glass-toast__text">{paletteFailureNotice || busy || message}</span>
-    {#if paletteFailureNotice}<button class="btn glass-btn" onclick={onpaletteretry}>Retry</button>{/if}
+    {#if paletteFailureNotice}<button class="btn glass-btn" onclick={onpaletteretry}>{t('common.retry')}</button>{/if}
   </div>
 </dialog>

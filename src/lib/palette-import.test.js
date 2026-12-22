@@ -34,12 +34,12 @@ describe('palette text import', () => {
     // A regressed synchronous regex cannot be interrupted by Vitest's timeout.
     // Run the large adversarial witness in a separately killable process.
     const child = spawnSync(process.execPath, ['--input-type=module', '-e',
-      "const {parsePaletteText}=await import(process.argv[1]); try { parsePaletteText('GIMP Palette\\n0 0 0'+' '.repeat(200000)+'a\\rb','gpl'); process.exit(1); } catch(error) { process.exit(error.message.includes('Palette RGB rows') ? 0 : 2); }",
+      "const {parsePaletteText}=await import(process.argv[1]); try { parsePaletteText('GIMP Palette\\n0 0 0'+' '.repeat(200000)+'a\\rb','gpl'); process.exit(1); } catch(error) { process.exit(error.message.includes('paletteErrors.rgbRows') ? 0 : 2); }",
       new URL('./palette-import.js', import.meta.url).href], { timeout: 5000 });
     expect(child.error).toBeUndefined(); expect(child.status).toBe(0);
     expect(parsePaletteText('GIMP Palette\n  1\t2  3   named shade  \n255 0 128', 'gpl')).toEqual(['#010203', '#ff0080']);
-    expect(() => parsePaletteText('GIMP Palette\n1 2 3Name', 'gpl')).toThrow('Palette RGB rows');
-    expect(() => parsePaletteText('JASC-PAL\n0100\n1\n1 2 3 name', 'pal')).toThrow('Palette RGB rows');
+    expect(() => parsePaletteText('GIMP Palette\n1 2 3Name', 'gpl')).toThrow('paletteErrors.rgbRows');
+    expect(() => parsePaletteText('JASC-PAL\n0100\n1\n1 2 3 name', 'pal')).toThrow('paletteErrors.rgbRows');
   }, 10000);
   it('accepts explicit hex grammar and deduplicates without mining arbitrary documents', () => {
     expect(parsePaletteText('\uFEFF#ABC, abcdef;\n000000 #aabbcc')).toEqual(['#aabbcc', '#abcdef', '#000000']);
@@ -93,6 +93,6 @@ describe('full pixel palette extraction', () => {
     await expect(extractPalette(fixture('tiny'), { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
     const active = new AbortController();
     await expect(extractPalette(fixture('strip'), { signal: active.signal, onProgress: () => active.abort() })).rejects.toMatchObject({ name: 'AbortError' });
-    await expect(extractPalette({ width: 5000, height: 5000, data: [] })).rejects.toThrow(/16 megapixels/);
+    await expect(extractPalette({ width: 5000, height: 5000, data: [] })).rejects.toThrow('paletteErrors.imagePixels');
   });
 });

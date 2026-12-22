@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { describeColor } from './color-description.js';
+import { describeColor as keyOf } from './color-description.js';
+import { english } from './english.js';
+
+const describeColor = code => { const key = keyOf(code); return key && english(`colors.${key}`); };
 
 describe('plain color descriptions', () => {
   it('uses familiar neutral, primary and brown descriptions', () => {

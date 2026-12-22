@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { importFailures, importFailureDuration } from './image-import-errors.js';
+import { importFailures as failuresIn, importFailureDuration } from './image-import-errors.js';
+import { english } from './english.js';
+
+const importFailures = () => failuresIn(english);
 
 const message = (source, error, options) => {
   const failures = importFailures(); failures.add(source, error, options); return failures.message();

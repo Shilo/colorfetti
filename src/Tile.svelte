@@ -1,5 +1,6 @@
 <script>
   import { untrack } from 'svelte';
+  import { t } from 'whisper-i18n/svelte';
   import { mask, colorize, shrink, spritesOf, iconOf } from './lib/recolor.js';
   import { shown } from './lib/layout.js';
   import Pixels from './Pixels.svelte';
@@ -196,8 +197,8 @@
   let cleaned = $state.raw(null);
   const cleanupFailed = $derived(family === 'full-palette' && cleanup
     && samePaletteFailureInputs(cleaned?.inputs, stageInputs) && !!cleaned?.error);
-  const failureDescription = $derived(limitFailed ? "Couldn't limit colors. Retry or choose All."
-    : cleanupFailed ? "Couldn't clean up pixels. Retry or turn Cleanup off." : '');
+  const failureDescription = $derived(limitFailed ? t('recolor.limitFailed')
+    : cleanupFailed ? t('recolor.cleanupFailed') : '');
   const conversionCleanup = $derived(cleanup && cleaned?.request === cleanupRequest && cleaned.result ? cleaned : null);
   let seenRetry = untrack(() => paletteRetry);
   $effect(() => {
@@ -363,18 +364,18 @@
     return () => clearTimeout(timer);
   });
   const convertedUsageLabel = $derived(family === 'two-color'
-    ? oneBitUsage?.result ? `${oneBitUsage.result.count} ${oneBitUsage.result.count === 1 ? 'color' : 'colors'}` : ''
+    ? oneBitUsage?.result ? t('common.colorCount', { count: oneBitUsage.result.count }) : ''
     : colorUsageLabel);
   const convertedUsagePending = $derived(family === 'two-color' ? !!oneBitUsage?.pending : colorUsagePending);
   const displayedUsageLabel = $derived(originalVisible
-    ? originalUsage ? `${originalUsage.count} ${originalUsage.count === 1 ? 'color' : 'colors'}` : ''
+    ? originalUsage ? t('common.colorCount', { count: originalUsage.count }) : ''
     : convertedUsageLabel);
   const displayedUsagePending = $derived(!originalVisible && convertedUsagePending);
   const usageDescription = $derived(originalVisible
-    ? displayedUsageLabel + (item.frames ? '. Original colors across all animation frames.' : '. Original full-resolution colors.')
+    ? t(item.frames ? 'caption.originalFrames' : 'caption.original', { colors: displayedUsageLabel })
     : convertedUsagePending
-    ? `${convertedUsageLabel}. Previous output; updating color count.`
-    : convertedUsageLabel + (item.frames ? '. Converted output across all animation frames.' : '. Converted full-resolution output.'));
+    ? t('caption.updating', { colors: convertedUsageLabel })
+    : t(item.frames ? 'caption.outputFrames' : 'caption.output', { colors: convertedUsageLabel }));
 </script>
 
 <figure class="tile" class:wall-tile={!!wallGeometry}
@@ -385,7 +386,7 @@
     class="art"
     style:aspect-ratio={wallGeometry ? undefined : aspect}
     class:held
-    aria-label={activationLabel ?? (onopen ? `Preview ${item.name}` : `Hold to compare ${item.name}`)}
+    aria-label={activationLabel ?? (onopen ? t('image.preview', { name: item.name }) : t('image.compare', { name: item.name }))}
     aria-haspopup={onopen && !onactivate ? 'dialog' : undefined}
     onkeydown={keydown}
     onkeyup={e => { if (e.key === ' ') { e.preventDefault(); hold('keyboard', false); } }}
@@ -407,23 +408,23 @@
   {#if onremove}
     <div class="acts">
       <!-- Desktop actions retain their readable capsule; touch actions live in the caption. -->
-      <button class="ib mouse glass-btn--primary" onclick={onsave} disabled={exportDisabled} aria-label="Save {item.name}" use:tooltip={'Save this image at its original size.'}><PixelIcon name="save" /></button>
-      <button class="ib mouse" onclick={oncopy} disabled={exportDisabled} aria-label="Copy {item.name}" use:tooltip={'Copy this image to the clipboard as a PNG.'}><PixelIcon name="copy" /></button>
-      {#if onreusecolors}<button class="ib mouse" onclick={onreusecolors} disabled={exportDisabled || reuseDisabled} aria-label="Reuse colors from {item.name}" use:tooltip={'Open the output colors as a palette to edit and save.'}><PixelIcon name="import" /></button>{/if}
-      <button class="ib mouse" onclick={e => activate(e.currentTarget)} aria-label="Preview {item.name}" aria-haspopup="dialog" use:tooltip={'Preview this image.'}><PixelIcon name="expand" /></button>
-      <button class="ib danger" onclick={onremove} aria-label="Remove {item.name}" use:tooltip={'Remove this image from the canvas.'}><PixelIcon name="trash" /></button>
+      <button class="ib mouse glass-btn--primary" onclick={onsave} disabled={exportDisabled} aria-label={t('image.save', { name: item.name })} use:tooltip={t('image.saveHint')}><PixelIcon name="save" /></button>
+      <button class="ib mouse" onclick={oncopy} disabled={exportDisabled} aria-label={t('image.copy', { name: item.name })} use:tooltip={t('image.copyHint')}><PixelIcon name="copy" /></button>
+      {#if onreusecolors}<button class="ib mouse" onclick={onreusecolors} disabled={exportDisabled || reuseDisabled} aria-label={t('image.reuseFrom', { name: item.name })} use:tooltip={t('image.reuseHint')}><PixelIcon name="import" /></button>{/if}
+      <button class="ib mouse" onclick={e => activate(e.currentTarget)} aria-label={t('image.preview', { name: item.name })} aria-haspopup="dialog" use:tooltip={t('image.previewHint')}><PixelIcon name="expand" /></button>
+      <button class="ib danger" onclick={onremove} aria-label={t('image.remove', { name: item.name })} use:tooltip={t('image.removeHint')}><PixelIcon name="trash" /></button>
     </div>
   {/if}
   {#if onactivate}
     <figcaption class="example-caption">
-      <button class="cap btn glass-btn glass-btn--primary example-add" onclick={e => activate(e.currentTarget)} aria-label="Add images" use:tooltip={'Choose images from your device.'}>
+      <button class="cap btn glass-btn glass-btn--primary example-add" onclick={e => activate(e.currentTarget)} aria-label={t('app.addImages')} use:tooltip={t('app.chooseHint')}>
         <span class="caption-details">
           <span class="name">{item.name}</span>
           <CaptionMetadata width={item.img.w} height={item.img.h} label={displayedUsageLabel} pending={displayedUsagePending} description={usageDescription} failure={failureDescription} leftAligned />
         </span>
         <span class="example-add-label">
-          <span class="example-label-desktop">Add, drop or paste images</span>
-          <span class="example-label-touch">Add images</span>
+          <span class="example-label-desktop">{t('app.addExample')}</span>
+          <span class="example-label-touch">{t('app.addImages')}</span>
         </span>
         <PixelIcon name="import" />
       </button>
@@ -431,7 +432,7 @@
   {:else}
     <figcaption class="cap" class:has-image-actions={!!onremove}>
       {#if onopen}
-        <button type="button" class="caption-preview" onclick={e => activate(e.currentTarget)} aria-label="Preview {item.name}" aria-haspopup="dialog">
+        <button type="button" class="caption-preview" onclick={e => activate(e.currentTarget)} aria-label={t('image.preview', { name: item.name })} aria-haspopup="dialog">
           <span class="caption-details">
             <span class="name" use:tooltip={item.name}>{item.name}</span>
             <CaptionMetadata width={item.img.w} height={item.img.h} label={displayedUsageLabel} pending={displayedUsagePending} description={usageDescription} failure={failureDescription} />
@@ -444,7 +445,7 @@
         </span>
       {/if}
       {#if onremove}
-        <button class="ib glass-btn tile-share" onclick={onshare} aria-label="Image actions for {item.name}" aria-haspopup="dialog" use:tooltip={'Save, copy, preview or remove this image.'}><PixelIcon name="more" /></button>
+        <button class="ib glass-btn tile-share" onclick={onshare} aria-label={t('image.actionsFor', { name: item.name })} aria-haspopup="dialog" use:tooltip={t('image.actionsHint')}><PixelIcon name="more" /></button>
       {/if}
     </figcaption>
   {/if}

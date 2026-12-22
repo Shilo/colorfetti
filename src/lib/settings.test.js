@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { restore, DEFAULTS, SETTINGS, STYLE_SETTINGS, defaults, changed, allowed, shown } from './settings.js';
+import { restore, DEFAULTS, SETTINGS, STYLE_SETTINGS, defaults, changed, allowed, shown as shownIn } from './settings.js';
+import { english } from './english.js';
+
+const shown = (key, v, spoken) => shownIn(key, v, english, spoken);
 
 const styles = Object.keys(STYLE_SETTINGS);
 

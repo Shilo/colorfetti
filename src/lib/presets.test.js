@@ -10,10 +10,10 @@ describe('stepStyle', () => {
   });
   it('groups general shape styles before icon styles, then patterns and the plain silhouette', () => {
     expect(STYLES.map(s => s[0])).toEqual(['cutout', 'solid', 'lines', 'stencil', 'icon', 'checker', 'bayer', 'hatch', 'atkinson', 'noise', 'silhouette']);
-    expect(STYLES[2]).toEqual(['lines', 'Lines']);
-    expect(STYLES[3]).toEqual(['stencil', 'Stencil']);
-    expect(STYLES[4]).toEqual(['icon', 'Icon']);
-    expect(STYLES.at(-1)).toEqual(['silhouette', 'Shape']);
+    expect(STYLES[2]).toEqual(['lines', 'styles.lines.name', 'styles.lines.use']);
+    expect(STYLES[3]).toEqual(['stencil', 'styles.stencil.name', 'styles.stencil.use']);
+    expect(STYLES[4]).toEqual(['icon', 'styles.icon.name', 'styles.icon.use']);
+    expect(STYLES.at(-1)).toEqual(['silhouette', 'styles.silhouette.name', 'styles.silhouette.use']);
   });
 
   it('wraps at both ends', () => {

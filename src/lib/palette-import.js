@@ -9,12 +9,12 @@ function rgbRow(line, allowName) {
   // Trim once; overlapping name/trailing whitespace quantifiers can backtrack
   // catastrophically when a malformed long GPL name contains a carriage return.
   const match = (allowName ? /^(\d+)\s+(\d+)\s+(\d+)(?:\s[^\r\n]*)?$/ : /^(\d+)\s+(\d+)\s+(\d+)$/).exec(line.trim());
-  if (!match || match.slice(1, 4).some(n => Number(n) > 255)) throw new Error('Palette RGB rows must contain three integers between 0 and 255.');
+  if (!match || match.slice(1, 4).some(n => Number(n) > 255)) throw new Error('paletteErrors.rgbRows');
   return '#' + match.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('');
 }
 
 export function parsePaletteText(text, kind = 'hex') {
-  if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_TEXT_BYTES) throw new Error('Palette text must be no larger than 256 KiB.');
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_TEXT_BYTES) throw new Error('paletteErrors.textSize');
   text = text.replace(/^\uFEFF/, '').trim();
   kind = kind.toLowerCase();
   if (kind === 'txt') kind = 'hex';
@@ -22,32 +22,33 @@ export function parsePaletteText(text, kind = 'hex') {
   if (kind === 'hex' && /^JASC-PAL(?:\r?\n|$)/.test(text)) kind = 'pal';
   const lines = text.split(/\r?\n/);
   if (kind === 'gpl') {
-    if (lines.shift() !== 'GIMP Palette') throw new Error('This is not a legacy RGB GIMP palette.');
+    if (lines.shift() !== 'GIMP Palette') throw new Error('paletteErrors.gpl');
     const colors = [];
     let rowsStarted = false;
     for (const line of lines) {
       if (!line.trim() || /^\s*#/.test(line)) continue;
       if (!rowsStarted && /^(?:Name:.*|Columns:\s*\d+\s*)$/.test(line)) continue;
       rowsStarted = true; colors.push(rgbRow(line, true));
-      if (colors.length > MAX_DRAFT_COLORS) throw new Error('Palette files can contain at most 4096 colors for review.');
+      if (colors.length > MAX_DRAFT_COLORS) throw new Error('paletteErrors.fileColors');
     }
     return normalizeColors(colors, MAX_DRAFT_COLORS);
   }
   if (kind === 'pal' || kind === 'jasc') {
-    if (lines[0] !== 'JASC-PAL' || lines[1] !== '0100' || !/^\d+$/.test(lines[2] || '')) throw new Error('Only text JASC-PAL version 0100 is supported.');
+    if (lines[0] !== 'JASC-PAL' || lines[1] !== '0100' || !/^\d+$/.test(lines[2] || ''))
+      throw new Error('paletteErrors.jascVersion');
     const count = Number(lines[2]);
-    if (count < 1 || count > MAX_DRAFT_COLORS || lines.length !== count + 3) throw new Error('The JASC palette color count does not match its RGB rows.');
+    if (count < 1 || count > MAX_DRAFT_COLORS || lines.length !== count + 3) throw new Error('paletteErrors.jascCount');
     return normalizeColors(lines.slice(3).map(line => rgbRow(line, false)), MAX_DRAFT_COLORS);
   }
-  if (kind !== 'hex') throw new Error('Use HEX/TXT, legacy RGB GPL, or JASC-PAL files.');
+  if (kind !== 'hex') throw new Error('paletteErrors.textKind');
   const tokens = text.split(/[\s,;]+/);
-  if (tokens.some(token => !/^(?:#[\da-f]{3}|#?[\da-f]{6})$/i.test(token))) throw new Error('Paste #RGB, #RRGGBB, or six-digit hex colors separated by spaces or commas.');
+  if (tokens.some(token => !/^(?:#[\da-f]{3}|#?[\da-f]{6})$/i.test(token))) throw new Error('paletteErrors.hexText');
   return normalizeColors(tokens, MAX_DRAFT_COLORS);
 }
 
 function validateImage(image) {
   const { width, height, data } = image || {};
-  if (![width, height].every(n => Number.isSafeInteger(n) && n > 0) || width * height > MAX_IMPORT_PIXELS || !data || data.length !== width * height * 4) throw new Error('Palette images must contain valid pixels and no more than 16 megapixels.');
+  if (![width, height].every(n => Number.isSafeInteger(n) && n > 0) || width * height > MAX_IMPORT_PIXELS || !data || data.length !== width * height * 4) throw new Error('paletteErrors.imagePixels');
 }
 
 // Every visible RGB is checked. A 24-bit membership bitset uses 2 MiB regardless

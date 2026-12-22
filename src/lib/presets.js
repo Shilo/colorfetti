@@ -1,4 +1,5 @@
 // The palettes and styles on offer, and stepping through them. No DOM.
+// Text to show is kept as keys of src/locales/en.json and translated where it is shown.
 
 import { brightness } from './recolor.js';
 
@@ -19,47 +20,33 @@ export const PRESETS = [
 ];
 // Describe the color pair rather than repeating the chip's name (see docs/palettes.md).
 export const PALETTE_USES = {
-  Glow: 'Soft black and near-white for gentle contrast.',
-  Mono: 'Pure black and white for maximum contrast.',
-  Paper: 'Dark brown and grey-green for a muted print look.',
-  Torch: 'Near-black and warm cream, inspired by End of End.',
-  'Game Boy': 'Dark and pea green from the original handheld screen.',
-  Pocket: 'Near-black and pale olive from the smaller handheld screen.',
-  Nokia: 'Grey-green and mint from the classic phone screen.',
-  Playdate: 'Warm black and grey from the modern handheld screen.',
-  Phosphor: 'Dark grey-green and bright green for a glowing monitor look.',
-  Amber: 'Dark brown and golden yellow for a warm monitor look.',
-  Commodore: 'Indigo and cyan for a retro color monitor look.',
-  Rose: 'Dark wine and pale pink for a soft, warm tint.',
+  Glow: 'pairs.glow',
+  Mono: 'pairs.mono',
+  Paper: 'pairs.paper',
+  Torch: 'pairs.torch',
+  'Game Boy': 'pairs.gameBoy',
+  Pocket: 'pairs.pocket',
+  Nokia: 'pairs.nokia',
+  Playdate: 'pairs.playdate',
+  Phosphor: 'pairs.phosphor',
+  Amber: 'pairs.amber',
+  Commodore: 'pairs.commodore',
+  Rose: 'pairs.rose',
 };
+// Each style's id, the key of its name and the key of its use case (based on docs/styles.md).
 export const STYLES = [
-  ['cutout', 'Cutout'],
-  ['solid', 'Solid'],
-  ['lines', 'Lines'],
-  ['stencil', 'Stencil'],
-  ['icon', 'Icon'],
-  ['checker', 'Checker'],
-  ['bayer', 'Bayer'],
-  ['hatch', 'Hatch'],
-  ['atkinson', 'Atkinson'],
-  ['noise', 'Noise'],
-  ['silhouette', 'Shape'],
+  ['cutout', 'styles.cutout.name', 'styles.cutout.use'],
+  ['solid', 'styles.solid.name', 'styles.solid.use'],
+  ['lines', 'styles.lines.name', 'styles.lines.use'],
+  ['stencil', 'styles.stencil.name', 'styles.stencil.use'],
+  ['icon', 'styles.icon.name', 'styles.icon.use'],
+  ['checker', 'styles.checker.name', 'styles.checker.use'],
+  ['bayer', 'styles.bayer.name', 'styles.bayer.use'],
+  ['hatch', 'styles.hatch.name', 'styles.hatch.use'],
+  ['atkinson', 'styles.atkinson.name', 'styles.atkinson.use'],
+  ['noise', 'styles.noise.name', 'styles.noise.use'],
+  ['silhouette', 'styles.silhouette.name', 'styles.silhouette.use'],
 ];
-
-// Use cases for the style picker, based on docs/styles.md.
-export const STYLE_USES = {
-  cutout: 'Two-tone sprites with seams between contrasting parts, such as clothing and equipment.',
-  solid: 'Simple two-tone fills from brightness, for flat graphics and high-contrast art.',
-  lines: 'Line art from sprite edges and color changes. Texture can add extra lines.',
-  stencil: 'Filled sprites with dark inner details. Set the first color to None for holes; shading may also be selected.',
-  icon: 'Small transparent inventory sprites with selected cavities and seams. Set the first color to None for holes; some details may be missed.',
-  checker: 'Crisp, regular checker-pattern shading for pixel-art sprites.',
-  bayer: 'Regular dot-pattern shading for sprites, illustrations and gradients.',
-  hatch: 'Directional line shading for sprites and illustrations, like hatching or scanlines.',
-  atkinson: 'Error-diffused shading for photos and illustrations. Changing animation frames can shimmer.',
-  noise: 'Scattered-dot shading for gradients and textured images; noise positions are fixed.',
-  silhouette: 'A flat, single-color mask of the source shape. Transparent gaps stay empty; opaque images become rectangles.',
-};
 
 // A palette matches the current colors either way round.
 export const isPalette = (p, first, second) => (first === p.dark && second === p.light) || (first === p.light && second === p.dark);
@@ -78,7 +65,7 @@ export const inks = (first, second, none, style) => (none === 1 ? [style === 'si
 export const stepStyle = (style, dir) => (STYLES.findIndex(s => s[0] === style) + dir + STYLES.length) % STYLES.length;
 
 // The palette `dir` places on from the current colors, wrapping at both ends. Colors that match
-// no preset are the user's own. They are returned as `custom`, and passing that back in makes
+// no preset are the user's own (shown by a translated name). They are returned as `custom`, and passing that back in makes
 // them one more stop after the presets, so stepping through the palettes never loses them.
 export function stepPalette(first, second, dir, custom) {
   let at = PRESETS.findIndex(p => isPalette(p, first, second));

@@ -25,22 +25,22 @@ describe('palette library', () => {
   });
 
   it('suggests the plain new name when free, independently of numbered names', () => {
-    expect(newPaletteName([])).toBe('New palette');
-    expect(newPaletteName([{ name: 'New palette 2' }, { name: 'New palette 3' }, { name: 'Custom palette' }])).toBe('New palette');
+    expect(newPaletteName([], 'New palette')).toBe('New palette');
+    expect(newPaletteName([{ name: 'New palette 2' }, { name: 'New palette 3' }, { name: 'Custom palette' }], 'New palette')).toBe('New palette');
   });
 
   it('finds the first free suffix using trimmed case-insensitive saved and session names', () => {
     const records = [{ id: 'user-one', name: ' NEW PALETTE ' }, { id: 'session-two', name: 'new Palette 2' }, { id: 'user-four', name: 'New palette 4' }];
     const previous = structuredClone(records);
-    expect(newPaletteName(records)).toBe('New palette 3');
+    expect(newPaletteName(records, 'New palette')).toBe('New palette 3');
     expect(records).toEqual(previous);
-    expect(newPaletteName([...records, { name: 'new palette 3' }])).toBe('New palette 5');
+    expect(newPaletteName([...records, { name: 'new palette 3' }], 'New palette')).toBe('New palette 5');
   });
 
   it('keeps the suggestion valid when all 100 library slots have consecutive names', () => {
     const records = Array.from({ length: 100 }, (_, i) => ({ name: i ? `New palette ${i + 1}` : 'New palette' }));
-    expect(newPaletteName(records)).toBe('New palette 101');
-    expect(validateName(newPaletteName(records))).toBe('New palette 101');
+    expect(newPaletteName(records, 'New palette')).toBe('New palette 101');
+    expect(validateName(newPaletteName(records, 'New palette'))).toBe('New palette 101');
   });
 
   it('provides immutable presets with vetted counts, provenance and distinct normalized colors', () => {
@@ -92,11 +92,11 @@ describe('palette library', () => {
 
   it('detects changed/deleted revisions before Save/Delete and allows a new copy', () => {
     const store = storage([record('user-one', 2)]), draft = { name: 'Draft', colors: ['#fff'] };
-    expect(() => savePalette(store, [record()], draft, { id: 'user-one', expectedRevision: 1 })).toThrow(/another tab/);
+    expect(() => savePalette(store, [record()], draft, { id: 'user-one', expectedRevision: 1 })).toThrow('paletteErrors.conflict');
     try { deletePalette(store, [], 'user-one', { expectedRevision: 1 }); } catch (error) { expect(error.code).toBe('PALETTE_CONFLICT'); }
     expect(savePalette(store, [], draft).records).toHaveLength(2);
     expect(deletePalette(store, [], 'user-one', { expectedRevision: 2 })).toHaveLength(1);
-    expect(() => savePalette(store, [], draft, { id: 'user-one', expectedRevision: 2 })).toThrow(/another tab/);
+    expect(() => savePalette(store, [], draft, { id: 'user-one', expectedRevision: 2 })).toThrow('paletteErrors.conflict');
   });
 
   it('propagates blocked/quota storage failures without mutating the caller or previous data', () => {
@@ -111,7 +111,7 @@ describe('palette library', () => {
 
   it('caps count and serialized UTF-8 size before storage writes', () => {
     const records = Array.from({ length: 100 }, (_, i) => ({ ...record('user-' + i), name: '😀'.repeat(64), colors: Array.from({ length: 256 }, (_, j) => '#' + j.toString(16).padStart(6, '0')) }));
-    expect(() => serializeLibrary([...records, record('user-last')])).toThrow(/100/);
-    expect(() => serializeLibrary(records)).toThrow(/full/);
+    expect(() => serializeLibrary([...records, record('user-last')])).toThrow('paletteErrors.libraryCount');
+    expect(() => serializeLibrary(records)).toThrow('paletteErrors.libraryFull');
   });
 });

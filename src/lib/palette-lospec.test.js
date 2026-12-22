@@ -13,7 +13,7 @@ describe('Lospec references and palette data', () => {
       expect(lospecReference(input)).toEqual({ slug: 'slso8', url: 'https://lospec.com/palette-list/slso8', jsonUrl: 'https://lospec.com/palette-list/slso8.json' });
     }
     for (const input of [null, {}, '', 'slso8/name', 'x'.repeat(121), 'https://evil.test/palette-list/slso8', 'https://lospec.com.evil.test/palette-list/slso8', 'https://user:secret@lospec.com/palette-list/slso8', 'https://lospec.com:443/palette-list/slso8', 'https://lospec.com/palette-list/a%2fb', 'https://lospec.com/palette-list/../slso8', 'https://lospec.com/palette-list/a--b', 'https://lospec.com/other/slso8', 'javascript:alert(1)', 'https://lospec.com/palette-list/slso8.json.json']) {
-      expect(() => lospecReference(input)).toThrow('Lospec palette link');
+      expect(() => lospecReference(input)).toThrow('paletteErrors.lospecLink');
       expect(canonicalLospecUrl(input)).toBeNull();
     }
     expect(canonicalLospecUrl('slso8')).toBeNull();
@@ -33,7 +33,7 @@ describe('Lospec references and palette data', () => {
     for (const author of [null, 42, {}, []]) expect(parseLospecPalette({ colors: ['123456'], author }, 'slso8')).toEqual({ name: 'slso8', colors: ['#123456'], source: { kind: 'lospec', url: 'https://lospec.com/palette-list/slso8', name: 'slso8' } });
     expect([...parseLospecPalette({ name: '😀'.repeat(80), colors: ['000000'], author: 'a'.repeat(200) }, 'slso8').name]).toHaveLength(64);
     expect(parseLospecPalette({ colors: ['000000'], author: 'a'.repeat(200) }, 'slso8').source.credit).toHaveLength(160);
-    for (const value of [null, [], {}, { colors: [] }, { colors: ['#12345678'] }, { colors: ['rgba(0,0,0,1)'] }, { colors: [1] }, { colors: Array.from({ length: 257 }, (_, i) => i.toString(16).padStart(6, '0')) }]) expect(() => parseLospecPalette(value, 'slso8')).toThrow('1–256');
+    for (const value of [null, [], {}, { colors: [] }, { colors: ['#12345678'] }, { colors: ['rgba(0,0,0,1)'] }, { colors: [1] }, { colors: Array.from({ length: 257 }, (_, i) => i.toString(16).padStart(6, '0')) }]) expect(() => parseLospecPalette(value, 'slso8')).toThrow('paletteErrors.lospecInvalid');
     expect(parseLospecPalette({ colors: Array(257).fill('000000') }, 'slso8').colors).toEqual(['#000000']);
   });
 
@@ -63,29 +63,29 @@ describe('bounded direct Lospec acquisition', () => {
     expect(result).toEqual(parseLospecPalette(payload, 'slso8'));
     expect(fetcher).toHaveBeenCalledWith('https://lospec.com/palette-list/slso8.json', expect.objectContaining({ mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: expect.any(AbortSignal) }));
     const invalid = vi.fn();
-    await expect(fetchLospecPalette('https://evil.test/slso8', { fetcher: invalid })).rejects.toThrow('Lospec palette link');
+    await expect(fetchLospecPalette('https://evil.test/slso8', { fetcher: invalid })).rejects.toThrow('paletteErrors.lospecLink');
     expect(invalid).not.toHaveBeenCalled();
   });
 
   it('rejects missing, unavailable, non-JSON, malformed and empty responses without partial data', async () => {
-    for (const [response, message] of [[new Response('missing', { status: 404 }), 'not found'], [new Response('busy', { status: 429 }), 'busy'], [new Response('unavailable', { status: 503 }), 'could not provide'], [new Response('<html>', { headers: { 'content-type': 'text/html' } }), 'valid palette'], [new Response('{', { headers: { 'content-type': 'application/json' } }), 'valid palette'], [new Response(null), 'valid palette'], [json({ colors: ['#ffffffff'] }), 'valid palette']]) {
+    for (const [response, message] of [[new Response('missing', { status: 404 }), 'paletteErrors.lospecMissing'], [new Response('busy', { status: 429 }), 'paletteErrors.lospecBusy'], [new Response('unavailable', { status: 503 }), 'paletteErrors.lospecUnavailable'], [new Response('<html>', { headers: { 'content-type': 'text/html' } }), 'paletteErrors.lospecInvalid'], [new Response('{', { headers: { 'content-type': 'application/json' } }), 'paletteErrors.lospecInvalid'], [new Response(null), 'paletteErrors.lospecInvalid'], [json({ colors: ['#ffffffff'] }), 'paletteErrors.lospecInvalid']]) {
       await expect(fetchLospecPalette('slso8', { fetcher: async () => response })).rejects.toThrow(message);
       expect(response.body?.locked ?? false).toBe(false);
     }
-    await expect(fetchLospecPalette('slso8', { fetcher: async () => { throw new TypeError('CORS'); } })).rejects.toThrow('Could not reach Lospec');
+    await expect(fetchLospecPalette('slso8', { fetcher: async () => { throw new TypeError('CORS'); } })).rejects.toThrow('paletteErrors.lospecOffline');
   });
 
   it('accepts Lospec public JSON served as octet-stream while still validating its contents', async () => {
     const response = value => new Response(value, { headers: { 'content-type': 'application/octet-stream; charset=utf-8' } });
     expect((await fetchLospecPalette('slso8', { fetcher: async () => response(JSON.stringify(payload)) })).colors).toEqual(payload.colors.map(c => '#' + c));
-    for (const value of ['<html>Blocked</html>', JSON.stringify({ colors: ['#ffffffff'] })]) await expect(fetchLospecPalette('slso8', { fetcher: async () => response(value) })).rejects.toThrow('valid palette');
+    for (const value of ['<html>Blocked</html>', JSON.stringify({ colors: ['#ffffffff'] })]) await expect(fetchLospecPalette('slso8', { fetcher: async () => response(value) })).rejects.toThrow('paletteErrors.lospecInvalid');
   });
 
   it('enforces declared and actual streamed byte bounds and cancels the body', async () => {
     for (const declared of [null, String(LOSPEC_MAX_BYTES + 1)]) {
       const canceled = vi.fn(), stream = new ReadableStream({ start(c) { c.enqueue(new Uint8Array(LOSPEC_MAX_BYTES + 1)); }, cancel: canceled });
       const response = new Response(stream, { headers: { 'content-type': 'application/json', ...(declared ? { 'content-length': declared } : {}) } });
-      await expect(fetchLospecPalette('slso8', { fetcher: async () => response })).rejects.toThrow('64 KiB');
+      await expect(fetchLospecPalette('slso8', { fetcher: async () => response })).rejects.toThrow('paletteErrors.lospecSize');
       expect(canceled).toHaveBeenCalledTimes(1); expect(stream.locked).toBe(false);
     }
     const bytes = new TextEncoder().encode(JSON.stringify(payload)), stream = new ReadableStream({ start(c) { c.enqueue(bytes.subarray(0, 7)); c.enqueue(bytes.subarray(7)); c.close(); } });
@@ -115,10 +115,10 @@ describe('bounded direct Lospec acquisition', () => {
   it('times out a pending request and pending body, clearing its timer after success', async () => {
     vi.useFakeTimers();
     const pending = fetchLospecPalette('slso8', { timeoutMs: 25, fetcher: (_, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))) });
-    const rejected = expect(pending).rejects.toThrow('timed out'); await vi.advanceTimersByTimeAsync(25); await rejected;
+    const rejected = expect(pending).rejects.toThrow('paletteErrors.lospecTimeout'); await vi.advanceTimersByTimeAsync(25); await rejected;
     const stream = new ReadableStream({ cancel() {} });
     const reading = fetchLospecPalette('slso8', { timeoutMs: 25, fetcher: async () => new Response(stream, { headers: { 'content-type': 'application/json' } }) });
-    const readRejected = expect(reading).rejects.toThrow('timed out'); await vi.advanceTimersByTimeAsync(25); await readRejected;
+    const readRejected = expect(reading).rejects.toThrow('paletteErrors.lospecTimeout'); await vi.advanceTimersByTimeAsync(25); await readRejected;
     await fetchLospecPalette('slso8', { fetcher: async () => json(payload) });
     expect(vi.getTimerCount()).toBe(0);
   });

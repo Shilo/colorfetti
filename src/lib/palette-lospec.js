@@ -4,8 +4,8 @@ import { checkCanceled } from './quantize.js';
 
 export const LOSPEC_MAX_BYTES = 64 * 1024;
 export const LOSPEC_TIMEOUT_MS = 15000;
-const TOO_LARGE = 'Lospec palettes must be no larger than 64 KiB.';
-const INVALID = 'Lospec did not return a valid palette with 1–256 opaque HEX colors.';
+const TOO_LARGE = 'paletteErrors.lospecSize';
+const INVALID = 'paletteErrors.lospecInvalid';
 
 function plain(value, limit) {
   return typeof value === 'string' ? [...value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()].slice(0, limit).join('') : '';
@@ -35,9 +35,9 @@ export async function fetchLospecPalette(reference, { signal, fetcher = globalTh
     response = await fetcher(requested.jsonUrl, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: operation });
     checkCanceled(operation);
     if (!response.ok) {
-      if (response.status === 404) throw new Error('This Lospec palette was not found. Check the link or slug.');
-      if (response.status === 429) throw new Error('Lospec is busy. Try again later or import a downloaded HEX file.');
-      throw new Error('Lospec could not provide this palette. Try again or import a downloaded HEX file.');
+      if (response.status === 404) throw new Error('paletteErrors.lospecMissing');
+      if (response.status === 429) throw new Error('paletteErrors.lospecBusy');
+      throw new Error('paletteErrors.lospecUnavailable');
     }
     const mime = (response.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
     // Lospec's public .json endpoint currently also serves octet-stream. The
@@ -67,8 +67,8 @@ export async function fetchLospecPalette(reference, { signal, fetcher = globalTh
   } catch (problem) {
     try { if (reader) await reader.cancel(); else await response?.body?.cancel(); } catch { /* Keep the original failure. */ }
     checkCanceled(signal);
-    if (deadline.signal.aborted) throw new Error('Lospec import timed out. Try again or import a downloaded HEX file.');
-    if (problem instanceof TypeError) throw new Error('Could not reach Lospec. Check the link or connection, or import a downloaded HEX file.');
+    if (deadline.signal.aborted) throw new Error('paletteErrors.lospecTimeout');
+    if (problem instanceof TypeError) throw new Error('paletteErrors.lospecOffline');
     throw problem;
   } finally {
     clearTimeout(timeout);

@@ -1,4 +1,5 @@
 <script>
+  import { t } from 'whisper-i18n/svelte';
   import { tooltip } from './lib/tooltip.js';
   import './caption-metadata.css';
 
@@ -14,6 +15,6 @@
     <span class="caption-color-count" aria-busy={pending} use:tooltip={description}>{label}</span>
   {/if}
   {#if failure}
-    <span class="palette-failure-mark caption-failure" use:tooltip={failure}>{' · Retry needed'}</span>
+    <span class="palette-failure-mark caption-failure" use:tooltip={failure}>{` · ${t('caption.retryNeeded')}`}</span>
   {/if}
 </span>

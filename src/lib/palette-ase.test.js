@@ -54,7 +54,7 @@ describe('embedded Aseprite palette import', () => {
     expect(result.colors).toEqual(['#ff0000']); expect(result.firstFrame).toBe(true);
   });
   it('does not invent a palette from later frames or cel data', async () => {
-    await expect(parseAsePalette(file([frame([chunk(0x2005, bytes(1, 2, 3))]), frame([modern([red])])]))).rejects.toThrow('No embedded palette');
+    await expect(parseAsePalette(file([frame([chunk(0x2005, bytes(1, 2, 3))]), frame([modern([red])])]))).rejects.toThrow('paletteErrors.aseMissing');
   });
   it.each([0x0004, 0x0011])('prefers modern tables over legacy type %# regardless of chunk order', async type => {
     const old = legacy(type, [{ skip: 0, colors: [[0, 0, 0]] }]);
@@ -69,10 +69,10 @@ describe('embedded Aseprite palette import', () => {
   });
   it('rejects modern holes even when a legacy table could fill them', async () => {
     const old = legacy(0x0004, [{ skip: 0, colors: [[0, 0, 0], [1, 1, 1]] }]);
-    await expect(parseAsePalette(file([frame([old, modern([red], { size: 2 })])], { count: 2 }))).rejects.toThrow('incomplete');
+    await expect(parseAsePalette(file([frame([old, modern([red], { size: 2 })])], { count: 2 }))).rejects.toThrow('paletteErrors.aseIncomplete');
   });
   it('does not resurrect removed entries after modern shrink and expansion', async () => {
-    await expect(parseAsePalette(file([frame([modern([red, green, blue]), modern([red], { size: 1 }), modern([green], { size: 3, first: 1 })])]))).rejects.toThrow('incomplete');
+    await expect(parseAsePalette(file([frame([modern([red, green, blue]), modern([red], { size: 1 }), modern([green], { size: 3, first: 1 })])]))).rejects.toThrow('paletteErrors.aseIncomplete');
   });
   it('legacy packet skips accumulate from previous packet starts, not their ends', async () => {
     const result = await parseAsePalette(file([frame([legacy(0x0004, [{ skip: 0, colors: [[1, 2, 3], [4, 5, 6], [7, 8, 9]] }, { skip: 2, colors: [[10, 11, 12], [13, 14, 15]] }])])], { count: 4 }));
@@ -89,7 +89,7 @@ describe('embedded Aseprite palette import', () => {
     expect(result.total).toBe(256); expect(result.colors[255]).toBe('#ff0000');
   });
   it('rejects legacy missing slots and out-of-table packet ranges', async () => {
-    await expect(parseAsePalette(file([frame([legacy(0x0004, [{ skip: 1, colors: [[0, 0, 0]] }])])], { count: 2 }))).rejects.toThrow('incomplete');
+    await expect(parseAsePalette(file([frame([legacy(0x0004, [{ skip: 1, colors: [[0, 0, 0]] }])])], { count: 2 }))).rejects.toThrow('paletteErrors.aseIncomplete');
     await expect(parseAsePalette(file([frame([legacy(0x0004, [{ skip: 2, colors: [[0, 0, 0]] }])])], { count: 2 }))).rejects.toThrow('Invalid');
   });
   it.each([1, 256, 257, 4096])('retains all %i entries for review with honest save eligibility', async count => {
@@ -109,7 +109,7 @@ describe('embedded Aseprite palette import', () => {
     expect((await parseAsePalette(file([frame([chunk(0x2005, bytes(255, 0, 99)), chunk(0xbeef), modern([red])], true)]))).colors).toEqual(['#ff0000']);
   });
   it('rejects empty-alpha-only tables', async () => {
-    await expect(parseAsePalette(file([frame([modern([rgba(1, 2, 3, 0)])])]))).rejects.toThrow('no visible colors');
+    await expect(parseAsePalette(file([frame([modern([rgba(1, 2, 3, 0)])])]))).rejects.toThrow('paletteErrors.aseEmpty');
   });
   it('rejects malformed headers, framing, bounds, names and flags', async () => {
     const valid = file([frame([modern([red], { names: ['x'] })])]);
@@ -123,7 +123,7 @@ describe('embedded Aseprite palette import', () => {
     await expect(parseAsePalette(change(extra, 0, extra.byteLength))).rejects.toThrow('Invalid');
   });
   it('bounds the input itself and rejects Adobe ASE as an Aseprite document', async () => {
-    await expect(parseAsePalette(new ArrayBuffer(32 * 1024 * 1024 + 1))).rejects.toThrow('32 MiB');
+    await expect(parseAsePalette(new ArrayBuffer(32 * 1024 * 1024 + 1))).rejects.toThrow('paletteErrors.aseSize');
     await expect(parseAsePalette(bytes(65, 83, 69, 70, ...new Array(124).fill(0)).buffer)).rejects.toThrow('Invalid');
   });
   it.each(['framing', 'entries'])('cancels during cooperative %s work, without publishing a result', async kind => {

@@ -1,7 +1,7 @@
 // Only public Lospec palette pages/JSON endpoints become network destinations or links.
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
 const LINK = /^(?:https?:\/\/)?(?:www\.)?lospec\.com\/palette-list\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.json)?\/?(?:[?#][^\s]*)?$/i;
-const INVALID = 'Use a Lospec palette link such as https://lospec.com/palette-list/slso8, or a palette slug.';
+const INVALID = 'paletteErrors.lospecLink';
 
 export function lospecReference(value, { urlOnly = false } = {}) {
   if (typeof value !== 'string' || value.length > 2048) throw new Error(INVALID);

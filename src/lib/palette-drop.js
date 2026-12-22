@@ -3,7 +3,7 @@ import { MAX_IMAGE_BYTES } from './palette-decode.js';
 
 const IMAGE_TYPES = { png: 'image/png', gif: 'image/gif', webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', bmp: 'image/bmp' };
 const ASE_TYPES = new Set(['application/x-aseprite', 'application/x-aseprite-file', 'application/aseprite', 'application/x-ase']);
-const TOO_LARGE = 'Palette downloads must be no larger than 32 MiB.';
+const TOO_LARGE = 'paletteErrors.linkSize';
 
 function imageType(header, length) {
   const starts = values => length >= values.length && values.every((value, i) => header[i] === value);
@@ -21,8 +21,8 @@ function imageType(header, length) {
 export async function fetchDroppedPalette(url, signal) {
   checkCanceled(signal);
   let parsed;
-  try { parsed = new URL(url); } catch { throw new Error('Use an HTTP or HTTPS palette link.'); }
-  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Use an HTTP or HTTPS palette link without credentials.');
+  try { parsed = new URL(url); } catch { throw new Error('paletteErrors.linkHttp'); }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('paletteErrors.linkCredentials');
   let response;
   try {
     response = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal });
@@ -31,20 +31,20 @@ export async function fetchDroppedPalette(url, signal) {
     if (signal?.aborted) { try { await response?.body?.cancel(); } catch { /* Preserve cancellation. */ } }
     checkCanceled(signal);
     // Fetch deliberately does not distinguish CORS denial from network failure.
-    if (error instanceof TypeError) throw new Error('Could not download this palette. The website may block direct imports, or the link or connection may be unavailable.', { cause: error });
+    if (error instanceof TypeError) throw new Error('paletteErrors.linkBlocked', { cause: error });
     throw error;
   }
   const cancelBody = async () => { try { await response.body?.cancel(); } catch { /* Preserve the download error. */ } };
-  if (!response.ok) { await cancelBody(); checkCanceled(signal); throw new Error('Palette download failed.'); }
+  if (!response.ok) { await cancelBody(); checkCanceled(signal); throw new Error('paletteErrors.linkFailed'); }
   const mime = (response.headers.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
   if (mime && !mime.startsWith('image/') && mime !== 'application/octet-stream' && !ASE_TYPES.has(mime)) {
-    await cancelBody(); checkCanceled(signal); throw new Error('The link did not return a palette image or Aseprite file.');
+    await cancelBody(); checkCanceled(signal); throw new Error('paletteErrors.linkKind');
   }
   const declared = response.headers.get('content-length');
   if (declared && /^\d+$/.test(declared.trim()) && Number(declared) > MAX_IMAGE_BYTES) {
     await cancelBody(); checkCanceled(signal); throw new Error(TOO_LARGE);
   }
-  if (!response.body) throw new Error('The palette download was empty.');
+  if (!response.body) throw new Error('paletteErrors.linkEmpty');
   const reader = response.body.getReader(), chunks = [], header = new Uint8Array(12);
   let total = 0, headLength = 0;
   const abort = () => { reader.cancel().catch(() => {}); };
@@ -71,8 +71,8 @@ export async function fetchDroppedPalette(url, signal) {
     reader.releaseLock();
   }
   checkCanceled(signal);
-  if (!total) throw new Error('The palette download was empty.');
-  if (headLength >= 4 && header[0] === 65 && header[1] === 83 && header[2] === 69 && header[3] === 70) throw new Error('Adobe ASE swatches are unsupported. Use an Aseprite palette, PNG or HEX file.');
+  if (!total) throw new Error('paletteErrors.linkEmpty');
+  if (headLength >= 4 && header[0] === 65 && header[1] === 83 && header[2] === 69 && header[3] === 70) throw new Error('paletteErrors.adobe');
   let name = parsed.pathname.split('/').pop() || 'palette';
   try { name = decodeURIComponent(name); } catch { /* Keep invalid escapes as supplied. */ }
   const extension = name.split('.').pop().toLowerCase();
@@ -93,7 +93,7 @@ export async function fetchDroppedPalette(url, signal) {
       name = name.replace(/\.[^.]*$/, '') + `.${suffix}`;
     }
     if (!type || type === 'application/octet-stream') type = IMAGE_TYPES[extension] || type;
-    if (!detected && !type?.startsWith('image/') && !['ase', 'aseprite'].includes(extension)) throw new Error('The link did not return a supported palette image or Aseprite file.');
+    if (!detected && !type?.startsWith('image/') && !['ase', 'aseprite'].includes(extension)) throw new Error('paletteErrors.linkUnsupported');
     if (!name.includes('.')) {
       const suffix = Object.keys(IMAGE_TYPES).find(ext => IMAGE_TYPES[ext] === type);
       if (suffix) name += `.${suffix}`;

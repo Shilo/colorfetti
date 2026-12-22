@@ -24,7 +24,7 @@ describe('palette file routing and cancellation', () => {
   });
   it('enforces the byte limit before reading or decoding', async () => {
     const input = { name: 'oversize.ase', size: MAX_IMAGE_BYTES + 1, arrayBuffer: vi.fn() };
-    await expect(decodePaletteFile(input)).rejects.toThrow(/32 MiB/);
+    await expect(decodePaletteFile(input)).rejects.toThrow('paletteErrors.aseSize');
     expect(input.arrayBuffer).not.toHaveBeenCalled();
   });
   it('rejects canceled work before reading and after a pending read', async () => {
@@ -42,8 +42,8 @@ describe('palette file routing and cancellation', () => {
     await rejected;
   });
   it('rejects Adobe ASE and unsupported extensions through useful errors', async () => {
-    await expect(decodePaletteFile(file('adobe.ase', Buffer.from('ASEF')))).rejects.toThrow(/Aseprite/);
-    await expect(decodePaletteFile({ name: 'palette.aco', size: 0 })).rejects.toThrow(/Aseprite palette file/);
+    await expect(decodePaletteFile(file('adobe.ase', Buffer.from('ASEF')))).rejects.toThrow('paletteErrors.aseInvalid');
+    await expect(decodePaletteFile({ name: 'palette.aco', size: 0 })).rejects.toThrow('paletteErrors.fileKind');
   });
   it('keeps cancellation authoritative when a pending Aseprite read fails', async () => {
     let rejectRead, notify;
@@ -151,8 +151,8 @@ describe('exact whole-animation GIF palette import', () => {
   it('cancels after reads and between frames and enforces byte/pixel limits before decoding pixels', async () => {
     const input = gifFile([{}, {}]), original = new Uint8Array(await input.arrayBuffer());
     const huge = original.slice(); huge.set([255, 255, 255, 255], 6);
-    await expect(decodePaletteFile(file('huge.gif', huge))).rejects.toThrow(/16 megapixels/);
-    await expect(decodePaletteFile({ name: 'huge.gif', size: MAX_IMAGE_BYTES + 1, arrayBuffer: () => { throw Error('Do not read'); } })).rejects.toThrow(/32 MiB/);
+    await expect(decodePaletteFile(file('huge.gif', huge))).rejects.toThrow('paletteErrors.imagePixels');
+    await expect(decodePaletteFile({ name: 'huge.gif', size: MAX_IMAGE_BYTES + 1, arrayBuffer: () => { throw Error('Do not read'); } })).rejects.toThrow('paletteErrors.imageSize');
     const controller = new AbortController();
     await expect(decodePaletteFile(input, { signal: controller.signal, onProgress: () => controller.abort() })).rejects.toMatchObject({ name: 'AbortError' });
     const canceled = new AbortController();

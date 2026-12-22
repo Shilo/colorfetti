@@ -4,26 +4,27 @@
 // [value, name], with a third word to be read out where the name is only a sign; the others are
 // whole numbers from `min` to `max`. `auto` means the app can
 // pick the number itself, which is the value null. `zero` names the value 0, which turns the
-// setting off. `unit` follows the number where it is shown.
+// setting off. `unit` follows the number where it is shown. Labels, words and `zero` are keys of
+// src/locales/en.json; signs, numbers and the names of algorithms are the text itself.
 export const SETTINGS = {
-  threshold: { label: 'Threshold', min: 1, max: 254, auto: true, default: null },
-  seams: { label: 'Seams', min: 1, max: 255, auto: true, default: null },
-  rim: { label: 'Rim', options: [[true, 'On'], [false, 'Off']], default: true },
-  cuts: { label: 'Cuts', min: 0, max: 254, auto: true, default: null },
-  detail: { label: 'Detail', min: 0, max: 100, unit: '%', zero: 'Off', default: 50 },
-  border: { label: 'Outline', options: [['auto', 'Auto'], ['keep', 'Keep'], ['trim', 'Trim']], default: 'auto' },
-  outline: { label: 'Outline', options: [['keep', 'Keep'], ['trim', 'Trim']], default: 'keep' },
-  edges: { label: 'Edges', min: 0, max: 100, unit: '%', zero: 'Off', default: 0 },
-  thickness: { label: 'Thickness', options: [[1, '1'], [2, '2'], [3, '3']], default: 1 },
-  darks: { label: 'Fill darks', min: 0, max: 254, zero: 'Off', default: 0 },
-  shading: { label: 'Shading', min: 0, max: 100, unit: '%', default: 100 },
-  scale: { label: 'Scale', options: [[1, '1×'], [2, '2×'], [3, '3×'], [4, '4×']], default: 1 },
-  direction: { label: 'Direction', options: [['/', '/', 'Rising'], ['\\', '\\', 'Falling'], ['-', '—', 'Level'], ['|', '|', 'Upright']], default: '/' },
-  spacing: { label: 'Spacing', options: [[3, '3'], [4, '4'], [5, '5'], [6, '6']], default: 3 },
-  matrix: { label: 'Matrix', options: [[2, '2'], [4, '4'], [8, '8']], default: 4 },
-  diffusion: { label: 'Diffusion', options: [['atkinson', 'Atkinson'], ['floyd', 'Floyd'], ['stucki', 'Stucki']], default: 'atkinson' },
-  source: { label: 'Brightness', options: [['luma', 'Luma'], ['value', 'Value'], ['red', 'R'], ['green', 'G'], ['blue', 'B']], default: 'luma' },
-  alpha: { label: 'Opacity cut', min: 1, max: 255, default: 128 },
+  threshold: { label: 'settings.threshold', min: 1, max: 254, auto: true, default: null },
+  seams: { label: 'settings.seams', min: 1, max: 255, auto: true, default: null },
+  rim: { label: 'settings.rim', options: [[true, 'common.on'], [false, 'common.off']], default: true },
+  cuts: { label: 'settings.cuts', min: 0, max: 254, auto: true, default: null },
+  detail: { label: 'settings.detail', min: 0, max: 100, unit: '%', zero: 'common.off', default: 50 },
+  border: { label: 'settings.outline', options: [['auto', 'common.auto'], ['keep', 'settings.keep'], ['trim', 'settings.trim']], default: 'auto' },
+  outline: { label: 'settings.outline', options: [['keep', 'settings.keep'], ['trim', 'settings.trim']], default: 'keep' },
+  edges: { label: 'settings.edges', min: 0, max: 100, unit: '%', zero: 'common.off', default: 0 },
+  thickness: { label: 'settings.thickness', options: [[1, '1'], [2, '2'], [3, '3']], default: 1 },
+  darks: { label: 'settings.darks', min: 0, max: 254, zero: 'common.off', default: 0 },
+  shading: { label: 'settings.shading', min: 0, max: 100, unit: '%', default: 100 },
+  scale: { label: 'settings.scale', options: [[1, '1×'], [2, '2×'], [3, '3×'], [4, '4×']], default: 1 },
+  direction: { label: 'settings.direction', options: [['/', '/', 'settings.rising'], ['\\', '\\', 'settings.falling'], ['-', '—', 'settings.level'], ['|', '|', 'settings.upright']], default: '/' },
+  spacing: { label: 'settings.spacing', options: [[3, '3'], [4, '4'], [5, '5'], [6, '6']], default: 3 },
+  matrix: { label: 'settings.matrix', options: [[2, '2'], [4, '4'], [8, '8']], default: 4 },
+  diffusion: { label: 'settings.diffusion', options: [['atkinson', 'Atkinson'], ['floyd', 'Floyd'], ['stucki', 'Stucki']], default: 'atkinson' },
+  source: { label: 'settings.brightness', options: [['luma', 'settings.luma'], ['value', 'settings.maximum'], ['red', 'R'], ['green', 'G'], ['blue', 'B']], default: 'luma' },
+  alpha: { label: 'settings.alpha', min: 1, max: 255, default: 128 },
 };
 
 // The settings each style has, in the order they are shown. The threshold comes first; Stencil
@@ -54,11 +55,14 @@ export function allowed(key, v) {
   return options ? options.some(o => o[0] === v) : (v === null && !!auto) || (Number.isInteger(v) && v >= min && v <= max);
 }
 
+// An option's name as text: a key is translated with `t`, and anything else is shown as it is.
+export const word = (name, t) => (/^(settings|common)\./.test(name) ? t(name) : name);
+
 // A setting's value as text: what a chip shows. `spoken` gives the word to read out instead,
 // where there is one.
-export function shown(key, v, spoken = false) {
+export function shown(key, v, t, spoken = false) {
   const { options, zero, unit = '' } = SETTINGS[key], option = options?.find(o => o[0] === v);
-  return v === null ? 'Auto' : options ? (spoken && option[2]) || option[1] : zero && v === 0 ? zero : `${v}${unit}`;
+  return v === null ? t('common.auto') : options ? word((spoken && option[2]) || option[1], t) : zero && v === 0 ? t(zero) : `${v}${unit}`;
 }
 
 // What is kept between visits: the two colors and which of them is None (0 neither, 1 the first,

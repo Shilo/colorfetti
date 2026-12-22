@@ -1,15 +1,16 @@
+// `t` translates: the messages are under importErrors in src/locales/en.json.
 // Keep only a few safe labels, never decoder exception text or signed URLs.
 const EXAMPLES = 3, NAME_LENGTH = 48;
 const limits = new Set(['IMAGE_PIXEL_LIMIT', 'IMAGE_SIZE_LIMIT', 'GIF_PIXEL_LIMIT']);
 
 export const importFailureDuration = text => Math.max(9000, Math.min(30000, text.length * 75));
 
-function label(source) {
+function label(source, t) {
   let name = typeof source === 'string' ? source : source?.name;
-  if (typeof name !== 'string' || !name) return 'Unnamed image';
+  if (typeof name !== 'string' || !name) return t('importErrors.unnamed');
   if (/^https?:\/\//i.test(name)) {
     try { name = new URL(name).pathname.split('/').pop(); }
-    catch { return 'Dropped image'; }
+    catch { return t('importErrors.dropped'); }
     try { name = decodeURIComponent(name); } catch { /* Keep the path segment, never the query. */ }
   }
   name = (name || '').split(/[\\/]/).pop()
@@ -20,34 +21,34 @@ function label(source) {
     if (count++ === NAME_LENGTH) return short + '…';
     short += point;
   }
-  return short || 'Unnamed image';
+  return short || t('importErrors.unnamed');
 }
 
 function reason(error, download) {
   if (download) return error?.name === 'TimeoutError'
-    ? 'download timed out; save the image and add the file'
-    : 'download failed; save the image and add the file';
-  if (error?.code === 'ARTWORK_MEMORY_LIMIT') return 'not enough artwork memory; remove images or try a smaller image or shorter animation';
-  if (limits.has(error?.code)) return 'image exceeds the import limit; try a smaller image or shorter animation';
-  if (error?.code === 'GIF_INVALID') return 'invalid GIF data; open and re-export the file';
+    ? 'importErrors.timeout'
+    : 'importErrors.download';
+  if (error?.code === 'ARTWORK_MEMORY_LIMIT') return 'importErrors.memory';
+  if (limits.has(error?.code)) return 'importErrors.limit';
+  if (error?.code === 'GIF_INVALID') return 'importErrors.gif';
   if (error?.code === 'IMAGE_UNSUPPORTED' || error?.name === 'NotSupportedError')
-    return 'unsupported image format; export as PNG or GIF';
-  return 'could not decode; open and re-export the file';
+    return 'importErrors.unsupported';
+  return 'importErrors.decode';
 }
 
-export function importFailures() {
+export function importFailures(t) {
   let count = 0;
   const examples = [];
   return {
     add(source, error, { download = false } = {}) {
       if (error?.name === 'AbortError') return;
       count++;
-      if (examples.length < EXAMPLES) examples.push(`“${label(source)}”: ${reason(error, download)}.`);
+      if (examples.length < EXAMPLES) examples.push(t(reason(error, download), { name: label(source, t) }));
     },
     message() {
       if (!count) return '';
       const remaining = count - examples.length;
-      return `${count} file${count === 1 ? '' : 's'} skipped. ${examples.join(' ')}${remaining ? ` ${remaining} more failed.` : ''}`;
+      return [t('importErrors.skipped', { count }), ...examples, ...(remaining ? [t('importErrors.more', { count: remaining })] : [])].join(' ');
     },
   };
 }

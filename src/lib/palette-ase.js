@@ -9,9 +9,9 @@ const MODERN = 0x2019;
 // Format: https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md
 export async function parseAsePalette(buffer, { signal, onProgress } = {}) {
   checkCanceled(signal);
-  if (!(buffer instanceof ArrayBuffer) || buffer.byteLength > MAX_BYTES) throw new Error('Aseprite palette files must be no larger than 32 MiB.');
+  if (!(buffer instanceof ArrayBuffer) || buffer.byteLength > MAX_BYTES) throw new Error('paletteErrors.aseSize');
   const bytes = new Uint8Array(buffer), view = new DataView(buffer);
-  const invalid = () => { throw new Error('Invalid or incomplete Aseprite palette file.'); };
+  const invalid = () => { throw new Error('paletteErrors.aseInvalid'); };
   const fits = (at, length, end = bytes.length) => {
     if (at < 0 || length < 0 || at + length > end) invalid();
   };
@@ -71,7 +71,7 @@ export async function parseAsePalette(buffer, { signal, onProgress } = {}) {
       entries.length = size;
       for (let index = first; index <= last; index++) {
         const pos = take(6), flags = word(pos);
-        if (flags & ~1) throw new Error('Unsupported Aseprite palette entry flags.');
+        if (flags & ~1) throw new Error('paletteErrors.aseFlags');
         entries[index] = [bytes[pos + 2], bytes[pos + 3], bytes[pos + 4], bytes[pos + 5]];
         if (flags & 1) { const name = take(2); take(word(name)); }
         if ((++work & 127) === 0) await checkpoint(0.5 + cursor / firstEnd / 2);
@@ -105,12 +105,12 @@ export async function parseAsePalette(buffer, { signal, onProgress } = {}) {
     at = end;
     if ((++work & 127) === 0) await checkpoint(0.5 + at / firstEnd / 2);
   }
-  if (!entries.length) throw new Error('No embedded palette in the first frame. Export a PNG or HEX palette.');
+  if (!entries.length) throw new Error('paletteErrors.aseMissing');
   const colors = [], seen = new Set();
   let partialAlpha = false;
   for (let index = 0; index < entries.length; index++) {
     const rgba = entries[index];
-    if (!rgba) throw new Error('The first-frame palette is incomplete. Export a PNG or HEX palette.');
+    if (!rgba) throw new Error('paletteErrors.aseIncomplete');
     if (rgba[3]) {
       if (rgba[3] < 255) partialAlpha = true;
       const color = '#' + rgba.slice(0, 3).map(channel => channel.toString(16).padStart(2, '0')).join('');
@@ -119,7 +119,7 @@ export async function parseAsePalette(buffer, { signal, onProgress } = {}) {
     if ((++work & 127) === 0) await checkpoint(1);
   }
   checkCanceled(signal);
-  if (!colors.length) throw new Error('The palette contains no visible colors.');
+  if (!colors.length) throw new Error('paletteErrors.aseEmpty');
   onProgress?.(1);
   checkCanceled(signal);
   return { image: null, colors, total: colors.length, partialAlpha, overLimit: colors.length > 256,

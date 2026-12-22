@@ -1,5 +1,6 @@
 <script>
   import { SvelteMap } from 'svelte/reactivity';
+  import { t, getChoice, getLocales, localeName, setLocale, resetLocale } from 'whisper-i18n/svelte';
   import { analyze, mask, hexToRgb, autoThreshold, spritesOf } from './lib/recolor.js';
   import { unify } from './lib/recolor.js';
   import { saveOne, saveAll, copyOne, pngBlob, downloadName, fileBytes } from './lib/save.js';
@@ -34,6 +35,7 @@
   import { effectiveAlphaCut } from './lib/palette-alpha.js';
   import { restorePaletteState, conversionSnapshot, fullPaletteImage } from './lib/palette-state.js';
   import { tooltip } from './lib/tooltip.js';
+  import { paletteName, derivedName } from './lib/palette-label.js';
   import { paletteFailureRegistry } from './lib/palette-failure.js';
   import { addUsageFrame, completedUsage } from './lib/palette-usage-progress.js';
   import { packWorkspaceControls } from './lib/workspace-controls.js';
@@ -46,7 +48,7 @@
   const trailerUrl = `${import.meta.env.BASE_URL}colorfetti-trailer.mp4`;
   const touch = matchMedia('(pointer:coarse)').matches;
   const dragDesktop = matchMedia('(hover: hover) and (pointer: fine)').matches && !isMobileExportDevice();
-  const mod = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'; // the key the help names for pasting and copying
+  const mac = /Mac/.test(navigator.platform); // the key the help names for pasting and copying
 
   // The colors, the style and every style's settings are kept between visits. A browser can refuse storage
   // (private windows, blocked site data), and then the app simply starts from the defaults.
@@ -79,8 +81,8 @@
   function selectPalette(p) { if (p.id === GENERATED_PALETTE_ID && generatedError) generationRetry++; retryPaletteFailures(); paletteId = p.id; family = 'full-palette'; showOriginal = false; }
   function editPalette(p) {
     if (p?.id === GENERATED_PALETTE_ID && (generatedBusy || generatedUnavailable || generatedResult?.key !== generatedRequest?.key)) return;
-    paletteTrigger = document.querySelector('.image-viewer[open] button[aria-label="Save image"]') ?? document.activeElement;
-    paletteRequest = p ? { ...p, name: p.id.startsWith('preset-') || p.id === GENERATED_PALETTE_ID ? p.name + ' copy' : p.name, expectedRevision: p.revision, forceCopy: !p.id.startsWith('user-') } : { defaultName: newPaletteName(savedPalettes) };
+    paletteTrigger = document.querySelector('.image-viewer[open] .viewer-save') ?? document.activeElement;
+    paletteRequest = p ? { ...p, name: p.id.startsWith('preset-') || p.id === GENERATED_PALETTE_ID ? derivedName('editor.copyName', paletteName(p, t), t) : p.name, expectedRevision: p.revision, forceCopy: !p.id.startsWith('user-') } : { defaultName: newPaletteName(savedPalettes, t('editor.newName')) };
   }
   function commitPalette(draft) {
     const result = savePalette(localStorage, library, draft, { id: draft.id, expectedRevision: draft.expectedRevision });
@@ -88,11 +90,11 @@
   }
   function useSessionPalette(draft) {
     const record = { ...draft, id: 'session-' + crypto.randomUUID(), revision: 1 };
-    sessionPalettes = [...sessionPalettes, record]; selectPalette(record); say('Using palette for this visit. Export HEX to keep a backup.');
+    sessionPalettes = [...sessionPalettes, record]; selectPalette(record); say(t('toast.session'));
   }
   function removePalette(id, revision) {
     library = deletePalette(localStorage, library, id, { expectedRevision: revision });
-    if (paletteId === id) { paletteId = DEFAULT_FULL_PALETTE.id; say(`Palette deleted. ${DEFAULT_FULL_PALETTE.name} selected.`); }
+    if (paletteId === id) { paletteId = DEFAULT_FULL_PALETTE.id; say(t('toast.paletteDeleted', { name: DEFAULT_FULL_PALETTE.name })); }
   }
   function reloadPalette(id) {
     library = restoreLibrary(localStorage.getItem(LIBRARY_KEY));
@@ -214,7 +216,6 @@
   }
   function clearComparison() { spaceHeld = false; comparisonHolds = new Set(); }
   let canvasScrollable = $state(false);
-  const importLabel = 'Add images';
   $effect(() => {
     const hidden = () => { if (document.hidden) clearComparison(); };
     const focused = e => { if (e.target.closest?.('dialog[open]')) clearComparison(); };
@@ -232,10 +233,10 @@
   const generatedRequest = $derived(generatedActive ? captureGeneratedWallSources(items, example, paletteCut) : null);
   const generatedPending = $derived(family === 'full-palette' && generatedActive && !generatedError
     && (generatedBusy || generatedResult?.key !== generatedRequest?.key));
-  const generatedSource = $derived(generatedResult?.sourceLabel ?? (items.length ? 'Your images' : 'Example image'));
-  const generatedNotice = $derived(family !== 'full-palette' || !generatedActive ? '' : generatedPending ? (!items.length && !example ? 'Loading example…' : 'Updating shared colors…')
-    : generatedError ? `Could not generate colors. Select ${GENERATED_PALETTE.name} to retry.`
-    : !fullPalette.colors.length ? 'No visible colors. Lower Opacity cut.' : '');
+  const generatedSource = $derived((generatedResult?.fromImages ?? !!items.length) ? t('palettes.autoImages') : t('palettes.autoExample'));
+  const generatedNotice = $derived(family !== 'full-palette' || !generatedActive ? '' : generatedPending ? (!items.length && !example ? t('palettes.autoLoading') : t('palettes.autoUpdating'))
+    : generatedError ? t('palettes.autoFailed')
+    : !fullPalette.colors.length ? t('palettes.autoEmpty') : '');
   const generatedUnavailable = $derived(family === 'full-palette' && generatedActive
     && (generatedError || !fullPalette.colors.length));
   $effect(() => {
@@ -248,19 +249,19 @@
     if (untrack(() => generatedResult?.key) === request.key) {
       generatedBusy = false; generatedError = false; return;
     }
-    const sourceLabel = items.length ? 'Your images' : 'Example image';
+    const fromImages = items.length > 0;
     const controller = new AbortController();
     generatedBusy = true; generatedError = false;
     import('./lib/palette-generated-client.js').then(client => client.getGeneratedPalette(request, { signal: controller.signal })).then(result => {
       if (!controller.signal.aborted) {
         // Keep the small result and identity, never the captured wall's frame buffers.
-        generatedResult = { key: request.key, sourceLabel, palette: Object.freeze({ ...GENERATED_PALETTE, colors: result.colors }) };
+        generatedResult = { key: request.key, fromImages, palette: Object.freeze({ ...GENERATED_PALETTE, colors: result.colors }) };
         generatedBusy = false;
       }
     }).catch(error => {
       if (controller.signal.aborted || error.name === 'AbortError') return;
       generatedBusy = false; generatedError = true;
-      say(`Could not generate shared colors. Select ${GENERATED_PALETTE.name} to retry.`);
+      say(t('toast.generateFailed'));
     });
     return () => controller.abort();
   });
@@ -303,11 +304,11 @@
   // On touch screens a tile's Share button opens a sheet with Copy and Download for that image.
   let sheet, more, help, confirm, clearConfirm, moreTrigger;
   let clearTrigger = $state(); // the dialogs: the Share sheet, the More menu, the help and Reset settings's question
-  // Reset settings puts back everything kept between visits: the colors, the style, every style's settings
-  // and the theme. The images stay. The effect above then stores the defaults over what was kept.
+  // Reset settings puts back everything kept between visits: the colors, the style, every style's settings,
+  // the theme and the language. The images stay. The effect above then stores the defaults over what was kept.
   function resetAll() {
     if (deleteImports) {
-      try { localStorage.setItem(LIBRARY_KEY, '{"version":1,"palettes":[]}'); } catch { say('Saved palettes could not be deleted. Settings were not reset.'); return; }
+      try { localStorage.setItem(LIBRARY_KEY, '{"version":1,"palettes":[]}'); } catch { say(t('toast.deleteFailed')); return; }
       library = []; sessionPalettes = [];
     }
     const fresh = restore(null, STYLES.map(s => s[0]));
@@ -316,7 +317,8 @@
     const freshPalette = restorePaletteState(null);
     family = freshPalette.family; paletteId = freshPalette.paletteId; alphaCut = 128; alphaMode = 'cut'; metric = 'oklab'; maxColors = 0; lastMaxColors = 16; cleanup = false; dither = 'none'; ditherStrength = 50;
     if (generatedError) generationRetry++;
-    say('Settings reset.');
+    resetLocale();
+    say(t('toast.reset'));
   }
   let shared = $state.raw(null), sharedTrigger, shareSession = 0; // the image the sheet is for; it stays set after the sheet closes, until the next one
   // But not once that image is removed, or the sheet would go on holding all of a photo's pixels.
@@ -332,9 +334,19 @@
     try {
       await offer.prompt();
     } catch {
-      say('The browser could not open the install prompt.');
+      say(t('toast.installFailed'));
     } finally {
       if (installOffer === offer) installOffer = null;
+    }
+  }
+  // The picker shows what was chosen, and Automatic follows the browser. A language whose file
+  // cannot be loaded leaves the current one in place, and the picker goes back to it.
+  async function pickLanguage(e) {
+    const picker = e.currentTarget;
+    if (!picker.value) return resetLocale();
+    if (await setLocale(picker.value) === false) {
+      picker.value = getChoice() ?? '';
+      say(t('toast.languageFailed'));
     }
   }
   function share(item, trigger) {
@@ -375,8 +387,8 @@
     return paletteFailures.current(canvasItems, { family, palette: prepared, alphaCut: paletteCut, metric, maxColors, cleanup });
   });
   const failureNotice = failures => failures.length
-    ? failures.some(f => f.stage === 'limit') ? "Couldn't limit colors. Retry or choose All."
-      : "Couldn't clean up pixels. Retry or turn Cleanup off." : '';
+    ? failures.some(f => f.stage === 'limit') ? t('recolor.limitFailed')
+      : t('recolor.cleanupFailed') : '';
   const paletteFailureNotice = $derived(failureNotice(currentPaletteFailures));
   const itemPaletteFailed = item => currentPaletteFailures.some(f => f.inputs.item === item);
   function retryPaletteFailures() { paletteRetry++; }
@@ -429,7 +441,7 @@
     if (family === 'full-palette') {
       if (palettes) {
         const choices = [...fullChoices, ...savedPalettes], at = choices.findIndex(p => p.id === fullPalette.id);
-        const p = choices[(at + dir + choices.length) % choices.length]; selectPalette(p); say(`Palette: ${p.name}`, 1400);
+        const p = choices[(at + dir + choices.length) % choices.length]; selectPalette(p); say(t('toast.palette', { name: paletteName(p, t) }), 1400);
       }
       return;
     }
@@ -438,13 +450,14 @@
       let palette;
       ({ palette, at, of, custom } = stepPalette(first, second, dir, custom));
       [first, second] = inOrder(palette, first, second);
-      name = palette.name;
+      name = palette === custom ? t('palettes.custom') : palette.name;
     } else {
       at = stepStyle(style, dir);
       of = STYLES.length;
-      [style, name] = STYLES[at];
+      style = STYLES[at][0];
+      name = t(STYLES[at][1]);
     }
-    say(`${palettes ? 'Palette' : 'Style'}: ${name} · ${at + 1}/${of}`, 1400);
+    say(t(palettes ? 'toast.paletteStep' : 'toast.styleStep', { name, at: at + 1, total: of }), 1400);
   }
 
   // Whether `el`, or something it is inside, has more content than it shows, so that a wheel
@@ -592,7 +605,7 @@
     const controller = new AbortController();
     const request = { controller, realWall, demo, settings };
     analysisRequest = request;
-    const done = selected.reduce((n, item) => n + pixelsOf(item), 0) >= BUSY_PIXELS ? working('Updating images…') : () => {};
+    const done = selected.reduce((n, item) => n + pixelsOf(item), 0) >= BUSY_PIXELS ? working(untrack(() => t('toast.updating'))) : () => {};
     const release = holdArtworkItems(selected);
     // A canceled generation must actually settle before the next generation
     // allocates into the three-byte-per-pixel reanalysis headroom.
@@ -607,7 +620,7 @@
         || items !== realWall || (!realWall.length && example !== demo)) return;
       if (realWall.length) items = next; else example = next[0];
     }).catch(error => {
-      if (!controller.signal.aborted && error.name !== 'AbortError') say('Could not update images. Try changing Brightness or Opacity cut again.', 6000);
+      if (!controller.signal.aborted && error.name !== 'AbortError') say(t('toast.updateFailed'), 6000);
     }).finally(() => { release(); done(); });
   });
   $effect(() => () => stopAnalysis());
@@ -655,7 +668,7 @@
     if (began !== emptied) return;
     const controller = new AbortController();
     imageImports.add(controller);
-    const failures = sharedFailures ?? importFailures();
+    const failures = sharedFailures ?? importFailures(t);
     let fresh = [], shownAt = 0, done;
     const discardFresh = () => { for (const item of fresh) item.admission?.release(); fresh = []; };
     controller.signal.addEventListener('abort', discardFresh, { once: true });
@@ -678,7 +691,7 @@
           const large = width * height * decoded.frames.length >= BUSY_PIXELS;
           if (large || done) {
             done?.();
-            done = working(files.length > 1 ? `Reading ${n + 1} of ${files.length}…` : `Reading ${name}…`);
+            done = working(files.length > 1 ? t('toast.readingMany', { at: n + 1, total: files.length }) : t('toast.reading', { name }));
           }
           if (large) {
             await drawn();
@@ -709,8 +722,8 @@
   async function addImageUrls(urls) {
     const began = emptied, controller = new AbortController();
     imageDownloads.add(controller);
-    const failures = importFailures();
-    const done = working('Fetching image…');
+    const failures = importFailures(t);
+    const done = working(t('toast.fetching'));
     try {
       for (const url of urls) {
         if (began !== emptied) return;
@@ -775,7 +788,7 @@
   };
   const usageLabel = item => {
     const result = !generatedUnavailable && !itemPaletteFailed(item) && lastUsageResult(item);
-    return result ? `${result.count} ${result.count === 1 ? 'color' : 'colors'}` : '';
+    return result ? t('common.colorCount', { count: result.count }) : '';
   };
   const usagePending = item => !!lastUsageResult(item) && !usageFor(item)?.result;
   $effect(() => {
@@ -850,19 +863,19 @@
   async function outputColors(item, trigger) {
     const key = usageKey, session = shareSession, fromSheet = trigger?.closest('dialog.sheet');
     if (paletteRequest) return;
-    if (!usageFor(item)?.result) say('Finding output colors…');
+    if (!usageFor(item)?.result) say(t('toast.finding'));
     const result = await countColors(item, true);
     if (key !== usageKey || !items.includes(item) || trigger && !trigger.isConnected
       || fromSheet && (!fromSheet.open || shared !== item || shareSession !== session)) return;
-    if (!result) { say('Could not read output colors. Try Reuse colors again.', 5000); return; }
-    if (!result.count) { say('This output has no visible colors to reuse.', 5000); return; }
+    if (!result) { say(t('toast.findFailed'), 5000); return; }
+    if (!result.count) { say(t('toast.findEmpty'), 5000); return; }
     const record = usageFor(item);
     if (!record?.result?.count || paletteRequest) return;
     sheet.close();
     await tick();
     if (usageFor(item) !== record || paletteRequest) return;
-    editPalette({ id: 'output-colors', name: [...item.name.replace(/\.[^.]+$/, '')].slice(0, 55).join('') + ' colors', colors: record.result.colors, source: { kind: 'copy' } });
-    paletteRequest = { ...paletteRequest, notice: `${record.result.count} ${record.result.count === 1 ? 'color' : 'colors'} used in the converted ${item.frames ? 'animation, across all frames' : 'image'}. Save this palette to reuse it, or export a HEX backup.` };
+    editPalette({ id: 'output-colors', name: derivedName('editor.outputName', item.name.replace(/\.[^.]+$/, ''), t), colors: record.result.colors, source: { kind: 'copy' } });
+    paletteRequest = { ...paletteRequest, notice: t(item.frames ? 'editor.outputFrames' : 'editor.outputImage', { count: record.result.count }) };
   }
   const about = (item, asked) => ({ name: item.name, w: item.img.w, h: item.img.h, first: asked.first, second: asked.second });
   const still = (item, asked) => asked.family === 'full-palette' ? fullPaletteImage(item, asked, { still: true }) : ({ ...about(item, asked), mask: mask(item.img, asked.style, asked.set) });
@@ -894,7 +907,7 @@
         return { file, width: image.w, height: image.h, url: URL.createObjectURL(file), releaseSource };
       } catch (error) { releaseSource(); throw error; }
     },
-    notify: say,
+    notify: key => say(t(key)),
   }) : null;
   $effect(() => {
     if (!dragExports) return;
@@ -924,7 +937,7 @@
     let release = () => {};
     try {
       release = holdArtworkExport([item], asked.family === 'full-palette' ? null : { source: asked.set.source, alphaCut: asked.set.alpha });
-      const downloading = `Downloading ${downloadName({ ...item, family: asked.family })}…`;
+      const downloading = t('toast.downloading', { name: downloadName({ ...item, family: asked.family }) });
       say(downloading);
       await during(downloading, pixelsOf(item), async () => {
         const read = asked.family === 'full-palette' ? item : await reanalyzeItem(item, { source: asked.set.source, alphaCut: asked.set.alpha });
@@ -932,7 +945,7 @@
       });
       say(downloading);
     } catch (error) {
-      exportFailure(error, asked, `${item.name} could not be saved.`);
+      exportFailure(error, asked, t('toast.saveFailed', { name: item.name }));
     } finally { release(); }
   }
 
@@ -944,13 +957,13 @@
       if (asked.family === 'full-palette') item = originalArtworkItem(item);
       const release = holdArtworkExport([item], asked.family === 'full-palette' ? null : { source: asked.set.source, alphaCut: asked.set.alpha });
       // the clipboard is asked at once, as Safari demands, and handed the PNG when it has been made
-      await copyOne(during(`Copying ${item.name}…`, item.img.w * item.img.h, async () => {
+      await copyOne(during(t('toast.copying', { name: item.name }), item.img.w * item.img.h, async () => {
         const read = asked.family === 'full-palette' ? item : await reanalyzeItem(item, { source: asked.set.source, alphaCut: asked.set.alpha });
         return pngBlob(await still(read, asked));
       }).finally(release));
-      say(`${item.name} copied${item.frames ? ' as a still image' : ''}.`);
+      say(t(item.frames ? 'toast.copiedStill' : 'toast.copied', { name: item.name }));
     } catch (error) {
-      say(error.code === 'ARTWORK_MEMORY_LIMIT' ? 'Not enough artwork memory to copy this image. Wait for other exports, or remove some images and try again.' : `${item.name} could not be copied.`);
+      say(error.code === 'ARTWORK_MEMORY_LIMIT' ? t('toast.copyMemory') : t('toast.copyFailed', { name: item.name }));
     }
   }
 
@@ -963,8 +976,8 @@
       if (!selected.length) return;
       release = holdArtworkExport(selected, asked.family === 'full-palette' ? null : { source: asked.set.source, alphaCut: asked.set.alpha });
       const downloading = selected.length > 1
-        ? `Downloading colorfetti.zip (${selected.length} images)…`
-        : `Downloading ${downloadName({ ...selected[0], family: asked.family })}…`;
+        ? t('toast.downloadingZip', { count: selected.length })
+        : t('toast.downloading', { name: downloadName({ ...selected[0], family: asked.family }) });
       say(downloading);
       await during(downloading, selected.reduce((sum, item) => sum + pixelsOf(item), 0), () => saveAll(selected, async item => {
         const read = asked.family === 'full-palette' ? item : await reanalyzeItem(item, { source: asked.set.source, alphaCut: asked.set.alpha });
@@ -972,22 +985,23 @@
       }));
       say(downloading);
     } catch (error) {
-      exportFailure(error, asked, 'The images could not be saved.');
+      exportFailure(error, asked, t('toast.saveAllFailed'));
     } finally { release(); }
   }
   function exportFailure(error, asked, fallback) {
-    if (error.code === 'ARTWORK_MEMORY_LIMIT') { say('Not enough artwork memory to export. Wait for other exports, or remove some images and try again. No file was downloaded.', 9000); return; }
-    if (error.code === 'PALETTE_GIF_ALPHA') { say('GIF cannot keep partial opacity. Choose Opacity Cut, or copy a frame as PNG. No file was downloaded.'); return; }
+    if (error.code === 'ARTWORK_MEMORY_LIMIT') { say(t('toast.exportMemory'), 9000); return; }
+    if (error.code === 'PALETTE_GIF_ALPHA') { say(t('toast.gifAlpha')); return; }
     if (error.code !== 'PALETTE_GIF_LIMIT') { say(fallback); return; }
-    say('GIF needs room for transparency. No file was downloaded.');
+    say(t('toast.gifLimit'));
+    const name = asked.generated ? t('palettes.auto') : asked.name;
     if (paletteRequest) {
       // An asynchronous export must not replace a draft already being edited.
-      paletteRequest = { ...paletteRequest, exportNotice: `GIF export using ${asked.name} needs room for transparency. No file was downloaded. Finish or cancel this draft, then try Save again.` };
+      paletteRequest = { ...paletteRequest, exportNotice: t('editor.gifLimitDraft', { name }) };
       return;
     }
-    paletteTrigger = document.querySelector('.image-viewer[open] button[aria-label="Save image"]') ?? document.activeElement;
-    paletteRequest = { name: [...asked.name].slice(0, 55).join('') + ' GIF', colors: [...asked.colors], forceCopy: true, maxColors: 255,
-      notice: 'GIF needs room for transparency. Remove at least one color and save a 255-color copy, then select Save image again. No file was downloaded.', source: { kind: 'copy' } };
+    paletteTrigger = document.querySelector('.image-viewer[open] .viewer-save') ?? document.activeElement;
+    paletteRequest = { name: [...name].slice(0, 55).join('') + ' GIF', colors: [...asked.colors], forceCopy: true, maxColors: 255,
+      notice: t('editor.gifLimit'), source: { kind: 'copy' } };
   }
 
   // Background taps use the same stationary-press rules as image taps. Controls,
@@ -1119,7 +1133,7 @@
         oncompare={compareHold} onopen={items.length ? openImage : undefined}
         exportDrag={items.length ? dragExports : undefined}
         onactivate={items.length ? undefined : () => picker.click()}
-        activationLabel={items.length ? undefined : 'Add images'}
+        activationLabel={items.length ? undefined : t('app.addImages')}
         onshare={items.length ? e => share(item, e.currentTarget) : undefined}
         oncopy={items.length ? () => copy(item) : undefined}
         onreusecolors={items.length && family === 'full-palette' ? e => outputColors(item, e.currentTarget) : undefined} reuseDisabled={usageFor(item)?.result?.count === 0}
@@ -1150,36 +1164,36 @@
 
 <div class="workspace-tools" class:canvas-scrollable={canvasScrollable} use:measureWorkspaceTools>
 <Dock bind:first bind:second bind:none bind:style bind:settings bind:showOriginal bind:dragging bind:family bind:alphaCut bind:alphaMode bind:metric bind:maxColors bind:lastMaxColors bind:cleanup bind:dither bind:ditherStrength {fullPalette} fullPresets={fullChoices} {savedPalettes} {generatedNotice} {generatedSource} {paletteFailureNotice} onpaletteretry={retryPaletteFailures} generatedEditable={!generatedPending && !generatedUnavailable} onpalette={selectPalette} onimportpalette={() => editPalette(null)} oneditpalette={editPalette} {previewing} {canvasScrollable} {autos} {soft} />
-<nav class="bar file-tools" class:has-images={!!items.length} aria-label="File and app actions">
-  <div class="file-actions" class:awaiting-import={!items.length} role="group" aria-label="Add and save images">
-    <button class="btn glass-btn icon-only export-action" class:glass-btn--primary={!!items.length} disabled={!items.length || generatedUnavailable || items.some(itemPaletteFailed)} aria-label={items.length > 1 ? 'Save all images' : 'Save image'} use:tooltip={items.length > 1 ? 'Save all converted images as a ZIP archive.' : items.length ? 'Save the converted image at its original size.' : 'Add an image to enable saving.'} onclick={saveEverything}><PixelIcon name="save" /><span class="save-label" aria-hidden="true">Save</span></button>
-    <button class="btn glass-btn icon-only import-action" onclick={() => picker.click()} aria-label={importLabel} use:tooltip={'Add images from your device, or drop or paste them onto the canvas. Images stay on your device.'}><PixelIcon name="import" /></button>
+<nav class="bar file-tools" class:has-images={!!items.length} aria-label={t('app.fileActions')}>
+  <div class="file-actions" class:awaiting-import={!items.length} role="group" aria-label={t('app.imageTools')}>
+    <button class="btn glass-btn icon-only export-action" class:glass-btn--primary={!!items.length} disabled={!items.length || generatedUnavailable || items.some(itemPaletteFailed)} aria-label={items.length > 1 ? t('app.saveAll') : t('app.saveImage')} use:tooltip={items.length > 1 ? t('app.saveAllHint') : items.length ? t('app.saveHint') : t('app.saveEmptyHint')} onclick={saveEverything}><PixelIcon name="save" /><span class="save-label" aria-hidden="true">{t('common.save')}</span></button>
+    <button class="btn glass-btn icon-only import-action" onclick={() => picker.click()} aria-label={t('app.addImages')} use:tooltip={t('app.addHint')}><PixelIcon name="import" /></button>
   {#if items.length}
-    <button class="btn glass-btn icon-only danger file-clear" bind:this={clearTrigger} onclick={() => { clearComparison(); clearConfirm.showModal(); }} aria-label="Remove all images" use:tooltip={'Remove all images from the canvas.'}><PixelIcon name="trash" /></button>
+    <button class="btn glass-btn icon-only danger file-clear" bind:this={clearTrigger} onclick={() => { clearComparison(); clearConfirm.showModal(); }} aria-label={t('app.removeAll')} use:tooltip={t('app.removeAllHint')}><PixelIcon name="trash" /></button>
   {/if}
   </div>
-  <button class="btn glass-btn icon-only" bind:this={moreTrigger} aria-haspopup="true" aria-label="More" use:tooltip={'Open appearance, help and app options.'} onclick={e => { clearComparison(); if (e.detail) e.currentTarget.blur(); more.showModal(); }}><PixelIcon name="more" /></button>
+  <button class="btn glass-btn icon-only" bind:this={moreTrigger} aria-haspopup="true" aria-label={t('app.more')} use:tooltip={t('app.moreHint')} onclick={e => { clearComparison(); if (e.detail) e.currentTarget.blur(); more.showModal(); }}><PixelIcon name="more" /></button>
 </nav>
 </div>
 
 {#if paletteRequest}
   <PaletteImport request={paletteRequest} onsave={commitPalette} ondelete={removePalette} onreload={reloadPalette} onuse={useSessionPalette}
-    onclose={async () => { const trigger = paletteTrigger; paletteTrigger = undefined; paletteRequest = null; await tick(); (trigger?.isConnected ? trigger : document.querySelector('button[aria-label="Palette"]'))?.focus(); }} />
+    onclose={async () => { const trigger = paletteTrigger; paletteTrigger = undefined; paletteRequest = null; await tick(); (trigger?.isConnected ? trigger : document.querySelector('.palette-button'))?.focus(); }} />
 {/if}
 
 {#if dragDepth > 0}
-  <div class="drop" style:background={second} style:color={overlayInk}>Drop to Colorfetti</div>
+  <div class="drop" style:background={second} style:color={overlayInk}>{t('app.drop')}</div>
 {/if}
 <!-- Any click closes the sheet: one of its buttons, or the dimmed screen around it, which counts as the dialog. -->
-<dialog class="sheet glass-sheet" bind:this={sheet} aria-label="Image actions" use:backdropDismiss onclick={e => { if (e.target !== sheet) sheet.close(); }}>
+<dialog class="sheet glass-sheet" bind:this={sheet} aria-label={t('image.actions')} use:backdropDismiss onclick={e => { if (e.target !== sheet) sheet.close(); }}>
   {#if shared}
     <p class="name" use:tooltip={shared.name}>{shared.name}</p>
-    <button class="btn glass-btn glass-btn--primary" disabled={generatedUnavailable || itemPaletteFailed(shared)} onclick={() => { const item = shared; sheet.close(); save(item); }}><PixelIcon name="save" />Save</button>
-    <button class="btn glass-btn" disabled={generatedUnavailable || itemPaletteFailed(shared)} onclick={() => { const item = shared; sheet.close(); copy(item); }}><PixelIcon name="copy" />Copy</button>
+    <button class="btn glass-btn glass-btn--primary" disabled={generatedUnavailable || itemPaletteFailed(shared)} onclick={() => { const item = shared; sheet.close(); save(item); }}><PixelIcon name="save" />{t('common.save')}</button>
+    <button class="btn glass-btn" disabled={generatedUnavailable || itemPaletteFailed(shared)} onclick={() => { const item = shared; sheet.close(); copy(item); }}><PixelIcon name="copy" />{t('common.copy')}</button>
     {#if family === 'full-palette'}
-      <button class="btn glass-btn" disabled={generatedUnavailable || itemPaletteFailed(shared) || usageFor(shared)?.result?.count === 0} onclick={e => { e.stopPropagation(); outputColors(shared, e.currentTarget); }}><PixelIcon name="import" />Reuse colors</button>
+      <button class="btn glass-btn" disabled={generatedUnavailable || itemPaletteFailed(shared) || usageFor(shared)?.result?.count === 0} onclick={e => { e.stopPropagation(); outputColors(shared, e.currentTarget); }}><PixelIcon name="import" />{t('image.reuse')}</button>
     {/if}
-    <button class="btn glass-btn" onclick={previewShared}><PixelIcon name="expand" />Preview</button>
+    <button class="btn glass-btn" onclick={previewShared}><PixelIcon name="expand" />{t('common.preview')}</button>
     <button class="btn glass-btn danger" onclick={async () => {
       const item = shared;
       sheet.close();
@@ -1189,41 +1203,51 @@
         ...document.querySelectorAll('.file-actions:not(.awaiting-import) .import-action, .example-add, .art')]
         .find(node => node.getClientRects().length);
       next?.focus();
-    }}><PixelIcon name="trash" />Remove</button>
-    <button class="btn glass-btn sheet-cancel">Cancel</button>
+    }}><PixelIcon name="trash" />{t('common.remove')}</button>
+    <button class="btn glass-btn sheet-cancel">{t('common.cancel')}</button>
   {/if}
 </dialog>
 <!-- The More menu drops down from the More button. Any click closes it too. Its rows are in three
      groups with a line between: what the app is set to, what tells about it, and what throws things away. -->
-<dialog class="more glass-popover" bind:this={more} aria-label="More" use:backdropDismiss onclick={e => { if (e.target !== more) more.close(); }}>
-  {#if items.length}<button class="btn glass-btn danger menu-clear" onclick={() => { more.close(); clearConfirm.showModal(); }}><PixelIcon name="trash" />Remove all images</button>{/if}
+<dialog class="more glass-popover" bind:this={more} aria-label={t('app.more')} use:backdropDismiss onclick={e => { if (e.target !== more) more.close(); }}>
+  {#if items.length}<button class="btn glass-btn danger menu-clear" onclick={() => { more.close(); clearConfirm.showModal(); }}><PixelIcon name="trash" />{t('app.removeAll')}</button>{/if}
   <button class="btn glass-btn" onclick={() => (themePick = otherTheme === systemTheme ? undefined : otherTheme)}>
-    <PixelIcon name={otherTheme === 'dark' ? 'moon' : 'sun'} />{otherTheme === 'dark' ? 'Dark' : 'Light'} mode
+    <PixelIcon name={otherTheme === 'dark' ? 'moon' : 'sun'} />{otherTheme === 'dark' ? t('menu.darkMode') : t('menu.lightMode')}
   </button>
+  <!-- A click in the picker must not reach the dialog, where any click closes the menu. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <label class="btn glass-btn menu-language" onclick={e => e.stopPropagation()}>
+    <PixelIcon name="language" />
+    <select aria-label={t('menu.language')} value={getChoice() ?? ''} onchange={pickLanguage}>
+      <option value="">{t('menu.languageAuto')}</option>
+      {#each getLocales() as id}<option value={id} lang={id}>{localeName(id)}</option>{/each}
+    </select>
+    <PixelIcon name="caret" />
+  </label>
   {#if installOffer}
-    <button class="btn glass-btn" onclick={install}><PixelIcon name="save" />Install</button>
+    <button class="btn glass-btn" onclick={install}><PixelIcon name="save" />{t('menu.install')}</button>
   {/if}
   <hr />
-  <button class="btn glass-btn" onclick={() => { more.close(); help.showModal(); }}><PixelIcon name="help" />Help</button>
+  <button class="btn glass-btn" onclick={() => { more.close(); help.showModal(); }}><PixelIcon name="help" />{t('menu.help')}</button>
   <a class="btn glass-btn" href="https://github.com/Shilo/colorfetti" target="_blank" rel="noopener">
     <PixelIcon name="github" />GitHub<PixelIcon name="out" />
   </a>
   <a class="btn glass-btn" href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener">
-    <PixelIcon name="terms" />Terms & privacy<PixelIcon name="out" />
+    <PixelIcon name="terms" />{t('menu.terms')}<PixelIcon name="out" />
   </a>
   <hr />
-  <button class="btn undo glass-btn" onclick={() => { more.close(); deleteImports = false; confirm.showModal(); }}><PixelIcon name="reset" />Reset settings</button>
+  <button class="btn undo glass-btn" onclick={() => { more.close(); deleteImports = false; confirm.showModal(); }}><PixelIcon name="reset" />{t('menu.reset')}</button>
 </dialog>
 <!-- Native dialog handles focus/inertness; GlassKit provides the centered modal anatomy. -->
 <dialog class="glass-modal-overlay is-active reset-modal" bind:this={confirm}
   aria-labelledby="confirm-title" aria-describedby="confirm-description"
   use:backdropDismiss onclose={() => moreTrigger?.focus()}>
   <div class="glass-modal">
-    <div class="glass-modal__header"><h2 class="glass-modal__title" id="confirm-title">Reset all settings?</h2></div>
-    <div class="glass-modal__body"><p id="confirm-description">Colors, styles and theme return to their defaults.<br /><br />{deleteImports ? 'Saved palettes will be deleted. Your images stay.' : 'Your images and saved palettes stay.'}</p>{#if savedPalettes.length}<label class="reset-palette-option"><input type="checkbox" bind:checked={deleteImports}/>Delete saved palettes ({savedPalettes.length})</label>{/if}</div>
+    <div class="glass-modal__header"><h2 class="glass-modal__title" id="confirm-title">{t('resetDialog.title')}</h2></div>
+    <div class="glass-modal__body"><p id="confirm-description">{t('resetDialog.body')}<br /><br />{deleteImports ? t('resetDialog.delete') : t('resetDialog.keep')}</p>{#if savedPalettes.length}<label class="reset-palette-option"><input type="checkbox" bind:checked={deleteImports}/>{t('resetDialog.deleteOption', { count: savedPalettes.length })}</label>{/if}</div>
     <div class="glass-modal__footer">
-      <button class="glass-modal__action" onclick={() => confirm.close()}>Cancel</button>
-      <button class="glass-modal__action glass-modal__action--danger" onclick={() => { confirm.close(); resetAll(); }}>{deleteImports ? 'Reset and delete palettes' : 'Reset'}</button>
+      <button class="glass-modal__action" onclick={() => confirm.close()}>{t('common.cancel')}</button>
+      <button class="glass-modal__action glass-modal__action--danger" onclick={() => { confirm.close(); resetAll(); }}>{deleteImports ? t('resetDialog.deleteAction') : t('common.reset')}</button>
     </div>
   </div>
 </dialog>
@@ -1233,11 +1257,11 @@
   use:backdropDismiss
   onclose={async () => { await tick(); (clearTrigger?.isConnected ? clearTrigger : moreTrigger)?.focus(); }}>
   <div class="glass-modal">
-    <div class="glass-modal__header"><h2 class="glass-modal__title" id="clear-title">Remove all images?</h2></div>
-    <div class="glass-modal__body"><p id="clear-description">All imported images will be removed from this canvas.<br /><br />The original files stay on your device.</p></div>
+    <div class="glass-modal__header"><h2 class="glass-modal__title" id="clear-title">{t('clearDialog.title')}</h2></div>
+    <div class="glass-modal__body"><p id="clear-description">{t('clearDialog.body')}<br /><br />{t('clearDialog.keep')}</p></div>
     <div class="glass-modal__footer">
-      <button class="glass-modal__action" onclick={() => clearConfirm.close()}>Cancel</button>
-      <button class="glass-modal__action glass-modal__action--danger" onclick={() => { clearConfirm.close(); removeAll(); }}>Remove</button>
+      <button class="glass-modal__action" onclick={() => clearConfirm.close()}>{t('common.cancel')}</button>
+      <button class="glass-modal__action glass-modal__action--danger" onclick={() => { clearConfirm.close(); removeAll(); }}>{t('common.remove')}</button>
     </div>
   </div>
 </dialog>
@@ -1246,50 +1270,50 @@
 <dialog class="help glass-modal" bind:this={help} aria-labelledby="help-title" onclose={() => moreTrigger?.focus({ preventScroll: true })} use:backdropDismiss>
   <div class="help-in">
     <!-- svelte-ignore a11y_autofocus -->
-    <button class="ib" autofocus onclick={() => help.close()} aria-label="Close"><PixelIcon name="x" /></button>
+    <button class="ib" autofocus onclick={() => help.close()} aria-label={t('common.close')}><PixelIcon name="x" /></button>
     <header>
       <img class="help-logo" src={theme === 'dark' ? darkHelpLogoUrl : helpLogoUrl} alt="" width="56" height="56" />
       <div>
         <h2 id="help-title">Colorfetti</h2>
-        <p>Throw your pixels a palette party. Recolor images and animations.</p>
+        <p>{t('help.tagline')}</p>
       </div>
     </header>
     <ol>
-      <li><PixelIcon name="import" /><b>Add</b>{touch ? 'Choose images.' : 'Choose, drop or paste images.'}</li>
-      <li><PixelIcon name="grid" /><b>Palette</b>{family === 'full-palette' ? 'Use Auto, pick a palette or import your own.' : 'Pick a color pair or choose your own colors.'}</li>
-      <li><PixelIcon name="sliders" /><b>{family === 'full-palette' ? 'Recolor' : 'Style'}</b>{family === 'full-palette' ? 'Tune matching, color limits and dithering.' : 'Pick an effect and tune its settings.'}</li>
-      <li><PixelIcon name="save" /><b>Save</b>{family === 'full-palette' && alphaMode === 'keep' && soft ? 'Save or copy images. Save a PNG for exact translucent colors.' : 'Save or copy images.'}</li>
+      <li><PixelIcon name="import" /><b>{t('help.add')}</b>{touch ? t('help.addTouch') : t('help.addMouse')}</li>
+      <li><PixelIcon name="grid" /><b>{t('help.palette')}</b>{family === 'full-palette' ? t('help.palettePick') : t('help.palettePair')}</li>
+      <li><PixelIcon name="sliders" /><b>{family === 'full-palette' ? t('help.recolor') : t('help.style')}</b>{family === 'full-palette' ? t('help.recolorTune') : t('help.styleTune')}</li>
+      <li><PixelIcon name="save" /><b>{t('help.save')}</b>{family === 'full-palette' && alphaMode === 'keep' && soft ? t('help.saveKeep') : t('help.saveText')}</li>
     </ol>
     <table>
       <thead>
         <tr>
-          <th>Controls</th>
-          {#if touch}<th>Touch</th>{:else}<th>Mouse</th><th>Keyboard</th>{/if}
+          <th>{t('help.controls')}</th>
+          {#if touch}<th>{t('help.touch')}</th>{:else}<th>{t('help.mouse')}</th><th>{t('help.keyboard')}</th>{/if}
         </tr>
       </thead>
       <tbody>
         {#if touch}
-          <tr><th>Add</th><td><kbd>Tap</kbd> <kbd><PixelIcon name="import" /></kbd></td></tr>
-          <tr><th>Next palette</th><td><kbd>Swipe</kbd> <kbd>←</kbd> <kbd>→</kbd></td></tr>
-          {#if family === 'two-color'}<tr><th>Next style</th><td><kbd>Swipe</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td></tr>{/if}
-          <tr><th>{family === 'two-color' ? 'Style settings' : 'Palette settings'}</th><td><kbd>Tap</kbd> <kbd><PixelIcon name="sliders" /></kbd></td></tr>
-          <tr><th>Preview image</th><td><kbd>Tap</kbd> <kbd>Image</kbd></td></tr>
-          <tr><th>Save or copy image</th><td><kbd><PixelIcon name="more" /></kbd> → <kbd><PixelIcon name="save" /></kbd> <kbd><PixelIcon name="copy" /></kbd></td></tr>
-          <tr><th>Remove image</th><td><kbd><PixelIcon name="more" /></kbd> → <kbd><PixelIcon name="trash" /></kbd></td></tr>
+          <tr><th>{t('help.add')}</th><td><kbd>{t('help.tap')}</kbd> <kbd><PixelIcon name="import" /></kbd></td></tr>
+          <tr><th>{t('help.nextPalette')}</th><td><kbd>{t('help.swipe')}</kbd> <kbd>←</kbd> <kbd>→</kbd></td></tr>
+          {#if family === 'two-color'}<tr><th>{t('help.nextStyle')}</th><td><kbd>{t('help.swipe')}</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td></tr>{/if}
+          <tr><th>{family === 'two-color' ? t('help.styleSettings') : t('help.paletteSettings')}</th><td><kbd>{t('help.tap')}</kbd> <kbd><PixelIcon name="sliders" /></kbd></td></tr>
+          <tr><th>{t('help.previewImage')}</th><td><kbd>{t('help.tap')}</kbd> <kbd>{t('help.image')}</kbd></td></tr>
+          <tr><th>{t('help.saveOrCopy')}</th><td><kbd><PixelIcon name="more" /></kbd> → <kbd><PixelIcon name="save" /></kbd> <kbd><PixelIcon name="copy" /></kbd></td></tr>
+          <tr><th>{t('help.removeImage')}</th><td><kbd><PixelIcon name="more" /></kbd> → <kbd><PixelIcon name="trash" /></kbd></td></tr>
         {:else}
-          <tr><th>Add</th><td><kbd>Click</kbd> <kbd><PixelIcon name="import" /></kbd> or <kbd>Drop</kbd></td><td><kbd>{mod}</kbd> <kbd>V</kbd></td></tr>
-          <tr><th>Next palette</th><td><kbd>Shift</kbd> <kbd>Scroll</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
-          {#if family === 'two-color'}<tr><th>Next style</th><td><kbd>Scroll</kbd></td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>{/if}
-          <tr><th>{family === 'two-color' ? 'Style settings' : 'Palette settings'}</th><td><kbd>Click</kbd> <kbd><PixelIcon name="sliders" /></kbd></td><td>—</td></tr>
-          <tr><th>Preview image</th><td><kbd>Click</kbd> <kbd>Image</kbd></td><td><kbd>Enter</kbd></td></tr>
-          <tr><th>Save or copy image</th><td><kbd>Click</kbd> <kbd><PixelIcon name="save" /></kbd> <kbd><PixelIcon name="copy" /></kbd></td><td><kbd>{mod}</kbd> <kbd>C</kbd></td></tr>
-          <tr><th>Remove image</th><td><kbd>Click</kbd> <kbd><PixelIcon name="trash" /></kbd></td><td>—</td></tr>
+          <tr><th>{t('help.add')}</th><td><kbd>{t('help.click')}</kbd> <kbd><PixelIcon name="import" /></kbd> / <kbd>{t('help.dropAction')}</kbd></td><td><kbd>{mac ? '⌘' : t('help.keyCtrl')}</kbd> <kbd>V</kbd></td></tr>
+          <tr><th>{t('help.nextPalette')}</th><td><kbd>{t('help.keyShift')}</kbd> <kbd>{t('help.scroll')}</kbd></td><td><kbd>←</kbd> <kbd>→</kbd></td></tr>
+          {#if family === 'two-color'}<tr><th>{t('help.nextStyle')}</th><td><kbd>{t('help.scroll')}</kbd></td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>{/if}
+          <tr><th>{family === 'two-color' ? t('help.styleSettings') : t('help.paletteSettings')}</th><td><kbd>{t('help.click')}</kbd> <kbd><PixelIcon name="sliders" /></kbd></td><td>—</td></tr>
+          <tr><th>{t('help.previewImage')}</th><td><kbd>{t('help.click')}</kbd> <kbd>{t('help.image')}</kbd></td><td><kbd>{t('help.keyEnter')}</kbd></td></tr>
+          <tr><th>{t('help.saveOrCopy')}</th><td><kbd>{t('help.click')}</kbd> <kbd><PixelIcon name="save" /></kbd> <kbd><PixelIcon name="copy" /></kbd></td><td><kbd>{mac ? '⌘' : t('help.keyCtrl')}</kbd> <kbd>C</kbd></td></tr>
+          <tr><th>{t('help.removeImage')}</th><td><kbd>{t('help.click')}</kbd> <kbd><PixelIcon name="trash" /></kbd></td><td>—</td></tr>
         {/if}
       </tbody>
     </table>
     <footer>
-      <a class="btn glass-btn help-trailer" href={trailerUrl} target="_blank" rel="noopener noreferrer" aria-label="Watch trailer (opens in a new tab)" use:tooltip={'Watch trailer (opens in a new tab)'}><PixelIcon name="trailer" />Trailer<PixelIcon name="out" /></a>
-      <button class="btn primary glass-btn" onclick={() => help.close()}>Got it</button>
+      <a class="btn glass-btn help-trailer" href={trailerUrl} target="_blank" rel="noopener noreferrer" aria-label={t('help.trailerHint')} use:tooltip={t('help.trailerHint')}><PixelIcon name="trailer" />{t('help.trailer')}<PixelIcon name="out" /></a>
+      <button class="btn primary glass-btn" onclick={() => help.close()}>{t('help.done')}</button>
     </footer>
   </div>
 </dialog>

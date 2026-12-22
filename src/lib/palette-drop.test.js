@@ -23,7 +23,7 @@ describe('bounded dropped palette downloads', () => {
   });
   it.each(['file:///a.png', 'javascript:alert(1)', 'data:image/png;base64,AA', 'https://user:pass@example.com/a.png', '/a.png', 'invalid'])('rejects unsafe/nonabsolute URL %s before fetch', async url => {
     const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
-    await expect(fetchDroppedPalette(url)).rejects.toThrow(/HTTP or HTTPS/); expect(fetch).not.toHaveBeenCalled();
+    await expect(fetchDroppedPalette(url)).rejects.toThrow(/^paletteErrors\.link(Http|Credentials)$/); expect(fetch).not.toHaveBeenCalled();
   });
   it('decodes request filenames without including signatures or losing them to generic redirects', async () => {
     const response = new Response(png, { headers: { 'content-type': 'image/png' } });
@@ -60,7 +60,7 @@ describe('bounded dropped palette downloads', () => {
     respond(Uint8Array.from([0, 0, 0, 0, 0xe0, 0xa5]));
     const file = await fetchDroppedPalette('https://example.com/download.png');
     expect(file.name).toBe('download.ase');
-    await expect(decodePaletteFile(file)).rejects.toThrow('Invalid or incomplete Aseprite');
+    await expect(decodePaletteFile(file)).rejects.toThrow('paletteErrors.aseInvalid');
   });
   it('disambiguates a valid Aseprite file whose byte-length header also starts with BMP magic', async () => {
     const original = ase(), padded = new Uint8Array(0x4d42); padded.set(original);
@@ -83,12 +83,12 @@ describe('bounded dropped palette downloads', () => {
   });
   it('rejects Adobe ASEF rather than guessing from the .ase extension', async () => {
     respond('ASEF\0\0', 'application/x-ase');
-    await expect(fetchDroppedPalette('https://example.com/palette.ase')).rejects.toThrow('Adobe ASE');
+    await expect(fetchDroppedPalette('https://example.com/palette.ase')).rejects.toThrow('paletteErrors.adobe');
   });
   it('rejects unknown generic/known-MIME bytes without inventing Aseprite validity', async () => {
     for (const mime of ['application/octet-stream', 'application/x-aseprite', '']) {
       respond('not a palette', mime);
-      await expect(fetchDroppedPalette('https://example.com/attachment')).rejects.toThrow('supported palette');
+      await expect(fetchDroppedPalette('https://example.com/attachment')).rejects.toThrow('paletteErrors.linkUnsupported');
     }
   });
   it('preserves supported image extension fallback for generic server responses', async () => {
@@ -97,25 +97,25 @@ describe('bounded dropped palette downloads', () => {
   });
   it('rejects nonimage webpages, remote text, failed HTTP responses and empty bodies', async () => {
     for (const mime of ['text/html', 'text/plain', 'application/json']) {
-      respond('not a palette', mime); await expect(fetchDroppedPalette(signed)).rejects.toThrow('did not return');
+      respond('not a palette', mime); await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkKind');
     }
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('expired', { status: 403 })));
-    await expect(fetchDroppedPalette(signed)).rejects.toThrow('download failed');
-    respond('', 'image/png'); await expect(fetchDroppedPalette(signed)).rejects.toThrow('empty');
+    await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkFailed');
+    respond('', 'image/png'); await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkEmpty');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
-    await expect(fetchDroppedPalette(signed)).rejects.toThrow('empty');
+    await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkEmpty');
   });
   it('enforces oversized declared Content-Length before any reads and cancels the body', async () => {
     const cancel = vi.fn(), body = new ReadableStream({ cancel });
     respond(body, 'image/png', { 'content-length': String(MAX_IMAGE_BYTES + 1) });
-    await expect(fetchDroppedPalette(signed)).rejects.toThrow('32 MiB'); expect(cancel).toHaveBeenCalledOnce();
+    await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkSize'); expect(cancel).toHaveBeenCalledOnce();
   });
   it('bounds actual streamed bytes when Content-Length lies, and cancels/relinquishes the reader', async () => {
     const cancel = vi.fn(); let at = 0;
     const parts = [new Uint8Array(MAX_IMAGE_BYTES), new Uint8Array(1)]; parts[0].set(png);
     const stream = new ReadableStream({ pull(controller) { if (at < parts.length) controller.enqueue(parts[at++]); }, cancel }, { highWaterMark: 0 });
     respond(stream, 'image/png', { 'content-length': '1' });
-    await expect(fetchDroppedPalette(signed)).rejects.toThrow('32 MiB'); expect(cancel).toHaveBeenCalledOnce(); expect(stream.locked).toBe(false);
+    await expect(fetchDroppedPalette(signed)).rejects.toThrow('paletteErrors.linkSize'); expect(cancel).toHaveBeenCalledOnce(); expect(stream.locked).toBe(false);
   });
   it('allows the exact 32MiB boundary and ignores malformed advisory lengths', async () => {
     const bytes = new Uint8Array(MAX_IMAGE_BYTES); bytes.set(png);
@@ -164,7 +164,7 @@ describe('bounded dropped palette downloads', () => {
   it('explains fetch rejection without claiming to know whether it was CORS or a network failure', async () => {
     const error = new TypeError('Failed to fetch'); vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
     await expect(fetchDroppedPalette(signed)).rejects.toMatchObject({
-      message: 'Could not download this palette. The website may block direct imports, or the link or connection may be unavailable.', cause: error,
+      message: 'paletteErrors.linkBlocked', cause: error,
     });
   });
   it('preserves other fetch errors and stream errors when work was not canceled', async () => {

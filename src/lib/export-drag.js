@@ -78,7 +78,7 @@ export function createExportDrag({ request, prepare, notify, retainItem = item =
     } catch {
       if (!controller.signal.aborted && !disposed && desired && same(asked, request(desired))) {
         desired = null; publish();
-        notify('Could not prepare drag export. Use Save for details.');
+        notify('toast.dragFailed');
       }
     } finally {
       if (running === operation) running = null;
@@ -113,12 +113,12 @@ export function createExportDrag({ request, prepare, notify, retainItem = item =
       const asked = request(item);
       if (disposed || active || !event.dataTransfer || !same(ready?.request, asked)) {
         event.preventDefault();
-        if (!disposed && asked) { notify('Preparing full export—wait, then drag again.'); desired = retainItem(item); schedule(); }
+        if (!disposed && asked) { notify('toast.dragPreparing'); desired = retainItem(item); schedule(); }
         return false;
       }
       if (retired.size >= 8) {
         event.preventDefault();
-        notify('Previous drags are still being retained. Wait a minute or use Save.'); return false;
+        notify('toast.dragRetained'); return false;
       }
       const transfer = event.dataTransfer;
       try {
@@ -143,7 +143,7 @@ export function createExportDrag({ request, prepare, notify, retainItem = item =
       } catch {
         event.preventDefault();
         try { transfer.items.clear(); } catch { /* The native drag is already canceled. */ }
-        notify('This browser could not start the file drag. Use Save.');
+        notify('toast.dragUnsupported');
         return false;
       }
     },

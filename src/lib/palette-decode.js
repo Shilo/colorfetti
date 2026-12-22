@@ -13,7 +13,7 @@ export async function extractPaletteImage(image, options = {}) {
   const extractor = createPaletteExtractor(options);
   const metadata = await visitGifFrames(image.gifBytes, frame => extractor.add(frame,
     value => onProgress?.((frame.index + value) / frame.frameCount)), {
-    signal, maxPixels: MAX_IMPORT_PIXELS, limitMessage: 'Palette images must be no larger than 16 megapixels.',
+    signal, maxPixels: MAX_IMPORT_PIXELS, limitMessage: 'paletteErrors.imagePixels',
   });
   return { ...extractor.finish(), frameCount: metadata.frameCount };
 }
@@ -25,7 +25,7 @@ export async function decodePaletteFile(file, { signal, onProgress } = {}) {
   checkCanceled(signal);
   const extension = file.name?.split('.').pop()?.toLowerCase();
   if (['ase', 'aseprite'].includes(extension)) {
-    if (file.size > MAX_IMAGE_BYTES) throw new Error('Aseprite palette files must be no larger than 32 MiB.');
+    if (file.size > MAX_IMAGE_BYTES) throw new Error('paletteErrors.aseSize');
     let parseAsePalette;
     try {
       ({ parseAsePalette } = await import('./palette-ase.js'));
@@ -35,18 +35,18 @@ export async function decodePaletteFile(file, { signal, onProgress } = {}) {
       return await parseAsePalette(bytes, { signal, onProgress });
     } catch (problem) {
       checkCanceled(signal);
-      if (!parseAsePalette) throw new Error('Aseprite importer could not load. Reload and try again.');
+      if (!parseAsePalette) throw new Error('paletteErrors.aseLoad');
       throw problem;
     }
   }
   if (['hex', 'txt', 'gpl', 'pal'].includes(extension)) {
-    if (file.size > MAX_TEXT_BYTES) throw new Error('Palette files must be no larger than 256 KiB.');
+    if (file.size > MAX_TEXT_BYTES) throw new Error('paletteErrors.fileSize');
     const colors = parsePaletteText(await file.text(), extension);
     checkCanceled(signal);
     return { image: null, colors, total: colors.length, partialAlpha: false, overLimit: colors.length > 256, truncated: false, firstFrame: false, source: { kind: extension === 'txt' ? 'hex' : extension } };
   }
-  if (!['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'].includes(extension) && !/^image\/(png|jpeg|webp|bmp|gif)$/.test(file.type || '')) throw new Error('Use a PNG, JPEG, WebP, BMP, GIF, HEX/TXT, GPL, JASC-PAL or Aseprite palette file.');
-  if (file.size > MAX_IMAGE_BYTES) throw new Error('Palette images must be no larger than 32 MiB.');
+  if (!['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'].includes(extension) && !/^image\/(png|jpeg|webp|bmp|gif)$/.test(file.type || '')) throw new Error('paletteErrors.fileKind');
+  if (file.size > MAX_IMAGE_BYTES) throw new Error('paletteErrors.imageSize');
   if (extension === 'gif' || file.type === 'image/gif') {
     let bytes;
     try { bytes = await file.arrayBuffer(); }
@@ -57,7 +57,7 @@ export async function decodePaletteFile(file, { signal, onProgress } = {}) {
     return { image, ...result, firstFrame: false, source: { kind: 'image' } };
   }
   const image = await decodeImageFile(file, { signal, maxPixels: MAX_IMPORT_PIXELS,
-    limitMessage: 'Palette images must be no larger than 16 megapixels.' });
+    limitMessage: 'paletteErrors.imagePixels' });
   const result = await extractPalette(image, { signal, onProgress });
   return { image, ...result, firstFrame: false, source: { kind: 'image' } };
 }

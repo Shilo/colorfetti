@@ -1,4 +1,6 @@
 // User palettes are stored separately from settings. Nothing here stores source images.
+// Errors a user can see carry a key of src/locales/en.json as their message, and its values in
+// `vars`; the palette editor translates them.
 import { readStoredValue } from './storage-migration.js';
 import { canonicalLospecUrl } from './palette-lospec-url.js';
 export const LIBRARY_KEY = 'colorfetti-palettes-v1';
@@ -7,32 +9,32 @@ export const LIBRARY_BYTES = 256 * 1024;
 export const GENERATED_MAX_COLORS = 64;
 
 export function normalizeColors(colors, limit = 256) {
-  if (!Array.isArray(colors) || colors.length > 4096) throw new Error('A palette must contain a list of colors.');
+  if (!Array.isArray(colors) || colors.length > 4096) throw new Error('paletteErrors.list');
   const result = [], seen = new Set();
   for (let color of colors) {
-    if (typeof color !== 'string') throw new Error('Colors must be opaque RGB hex values.');
+    if (typeof color !== 'string') throw new Error('paletteErrors.opaque');
     color = color.trim();
     if (/^#[\da-f]{3}$/i.test(color)) color = '#' + color.slice(1).split('').map(c => c + c).join('');
     else if (/^[\da-f]{6}$/i.test(color)) color = '#' + color;
-    if (!/^#[\da-f]{6}$/i.test(color)) throw new Error('Colors must use #RGB or #RRGGBB, without alpha.');
+    if (!/^#[\da-f]{6}$/i.test(color)) throw new Error('paletteErrors.alpha');
     color = color.toLowerCase();
     if (!seen.has(color)) { seen.add(color); result.push(color); }
   }
-  if (!result.length || result.length > limit) throw new Error(`Choose between 1 and ${limit} unique colors.`);
+  if (!result.length || result.length > limit) throw Object.assign(new Error('paletteErrors.count'), { vars: { limit } });
   return result;
 }
 
 export function validateName(name) {
-  if (typeof name !== 'string') throw new Error('Give this palette a name.');
+  if (typeof name !== 'string') throw new Error('paletteErrors.nameMissing');
   const result = name.trim();
-  if (!result || [...result].length > 64 || /[\u0000-\u001f\u007f]/.test(result)) throw new Error('Use a name of 1–64 characters.');
+  if (!result || [...result].length > 64 || /[\u0000-\u001f\u007f]/.test(result)) throw new Error('paletteErrors.nameLength');
   return result;
 }
 
 // Suggest once when a new draft opens. Saving never changes a chosen name.
-export function newPaletteName(records) {
+// `base` is the name in the user's language.
+export function newPaletteName(records, base) {
   const occupied = new Set(records.map(record => record.name.trim().toLowerCase()));
-  const base = 'New palette';
   if (!occupied.has(base.toLowerCase())) return base;
   let suffix = 2;
   while (occupied.has(`${base} ${suffix}`.toLowerCase())) suffix++;
@@ -103,16 +105,16 @@ export function restoreLibrary(text) {
 }
 
 export function serializeLibrary(records) {
-  if (!Array.isArray(records) || records.length > LIBRARY_LIMIT) throw new Error('You can save up to 100 palettes.');
+  if (!Array.isArray(records) || records.length > LIBRARY_LIMIT) throw new Error('paletteErrors.libraryCount');
   const clean = records.map(recordOf);
   if (new Set(clean.map(r => r.id)).size !== clean.length) throw new Error('Duplicate palette ID.');
   const text = JSON.stringify({ version: 1, palettes: clean });
-  if (new TextEncoder().encode(text).length > LIBRARY_BYTES) throw new Error('The saved palette library is full. Export a backup and remove a palette.');
+  if (new TextEncoder().encode(text).length > LIBRARY_BYTES) throw new Error('paletteErrors.libraryFull');
   return text;
 }
 
 function conflict() {
-  const error = new Error('This palette changed in another tab. Reload it or save a copy.');
+  const error = new Error('paletteErrors.conflict');
   error.code = 'PALETTE_CONFLICT';
   return error;
 }
