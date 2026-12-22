@@ -24,6 +24,7 @@ Optional 1-bit styles offer two-color effects, and your images stay on your devi
 - Compare with the original: click the palette- or style-named button, hold a tile, or hold Space.
 - Save PNGs and animated GIFs at original size, or all images as a ZIP. Full palette GIFs allow up to 256 used colors, including transparency; incompatible exports offer an explicitly edited palette copy.
 - Copy an image to the clipboard with its Copy button (on phones, from its Share button), or the first one with Ctrl+C.
+- Ten languages: English, Spanish, Simplified Chinese, Brazilian Portuguese, Japanese, German, French, Korean, Turkish and Indonesian. The app follows the browser's language; pick another one in the More menu.
 - Responsive desktop, iOS and Android interface, with app installation where the browser supports it.
 
 ## Using palettes
@@ -62,7 +63,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the unit tests, `npm run build` writes the site to `dist/`.
+`npm test` checks the translations and runs the unit tests, `npm run build` writes the site to `dist/`.
 
 `npm run icons` regenerates the logos, favicons and app icons from the SVG masters in [public/brand/](public/brand/), and `npm run social` redraws the social preview. See [Brand assets](docs/brand.md) and the [brand guide](docs/research/2026-10-13-colorfetti-identity.md).
 

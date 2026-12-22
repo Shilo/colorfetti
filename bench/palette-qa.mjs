@@ -13,10 +13,13 @@ import { deflateSync, inflateSync, crc32 } from 'node:zlib';
 import { unzipSync } from 'fflate';
 import omggif from 'omggif';
 import { analyze, mask, colorize, unify } from '../src/lib/recolor.js';
-import { PRESETS, STYLES, inks } from '../src/lib/presets.js';
+import { PRESETS, STYLES as STYLE_KEYS, inks } from '../src/lib/presets.js';
 import { defaults } from '../src/lib/settings.js';
 import { FULL_PRESETS, DEFAULT_FULL_PALETTE } from '../src/lib/palette-library.js';
 
+// Style names are locale keys in presets.js; the browser under test runs in English.
+const en = JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta.url), 'utf8'));
+const STYLES = STYLE_KEYS.map(([id, name]) => [id, name.split('.').reduce((node, part) => node[part], en)]);
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright')); }

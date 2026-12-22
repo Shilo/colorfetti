@@ -145,7 +145,7 @@ changing trailer copy, captures, music or exports. Only `public/colorfetti-trail
 is a tracked video export; the 1080 master and intermediate renders are ignored.
 
 npm run dev                                  dev server on localhost:5173
-npm test                                     all unit tests (Vitest)
+npm test                                     locale check, then all unit tests (Vitest)
 npx vitest run src/lib/recolor.test.js        one test file
 npx vitest run -t "part of a test name"      one test
 npm run build                                writes dist/
@@ -177,6 +177,12 @@ PNGs and GIFs are encoded by hand, not through a canvas, because some browsers a
 The preceding legacy PNG rule applies to the 1-bit family. Full palette exports also avoid canvas encoding. GIF artwork and palette-image imports share exact indexed RGB decoding, including single-frame GIFs; palette import unions every composited frame and retains compressed bytes for rescans. Counts exclude transparent pixels, duplicate/unused palette entries and padding; source indices are not preserved on export. Other image import exactness refers to browser-decoded visible sRGB values, not arbitrary original file/profile bytes; the supplied PNG fixtures matched an independent decoder. Desktop and physical Pixel 8 Pro testing of the palette family is recorded in docs/research/2026-10-12-palette-implementation.md; Safari remains unvalidated. For the built-browser regression harness after a feature commit, set `BASE_REF` to the pre-feature revision; its default `HEAD` is suitable while the feature is still uncommitted.
 
 Max colors controls run from 2 to the active palette's color count, displaying the effective limit while retaining the global requested limit for larger palettes. Only committed edits change that preference. Slider moves commit after a 200ms pause or immediately on release/change; number edits commit on change/Enter/blur. `pausedCommit` cancellation discards pending work on closing, pointer cancellation, palette/family switches, All and Reset. `Dock.svelte` keys the row by the immutable palette to cancel old native gestures; captured palette checks reject stale commits. Tile retains the last completed rendering of the same item while recalculating settings or the next animation frame; item/family changes clear it. A separate readiness flag gates converted animation playback, and canceled jobs cannot replace the retained pixels; exports always convert the committed settings from full sources. Both settings families use Reset buttons with 12px corner radii. Wide-screen Palette Reset is a 44px icon-only button beside the Recolor title; rows follow Max colors, Matching, Cleanup, Dithering, conditional Dither strength, conditional Opacity Cut/Keep and conditional Opacity cut. At widths up to 520px or landscape heights up to 520px, name/value chips expose one control at a time with Reset in the chip rail; portrait uses two rows and short wide landscape one. Switching controls/breakpoints cancels drafts and detached native events; disappearing conditional controls fall back to Max colors, with keyboard Reset focus restored after tick. Style Reset shows icon plus text above 520px and a 44px icon-only target at 520px and below. All stays explicit, with the thumb at the active palette maximum and that count as the placeholder in the empty number field. The stored last limit does not control the thumb while All is selected. One-color palettes disable both inputs and use their sole color; two-color palettes disable only the slider. Stored limits of 1 restore as 2. Nearest matching and persisted storage fields are unchanged.
+
+## Localization
+
+User-facing text comes from `src/locales/en.json` (whisper-i18n). After changing it, update the other languages with `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md`; `npm run check:locales` must pass.
+
+Ten languages: English, Spanish, Simplified Chinese, Brazilian Portuguese, Japanese, German, French, Korean, Turkish and Indonesian. The library modules return message keys, never sentences. Palette names are data and stay as they are.
 
 ## Things that bite
 

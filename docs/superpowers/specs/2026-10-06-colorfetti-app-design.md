@@ -1,5 +1,23 @@
 # Colorfetti design
 
+## Languages — December 22, 2026
+
+The interface is in ten languages: English (the source), Spanish, Simplified Chinese,
+Brazilian Portuguese, Japanese, German, French, Korean, Turkish and Indonesian. All
+interface text lives in `src/locales/` and is served by whisper-i18n; the English file
+is in the app's bundle and is the fallback, and every other language downloads when it
+is used. The first language of the browser that the app has is chosen before the first
+draw, for which the app waits at most 1.5 seconds.
+
+A Language row in the More menu, after the theme, is a native list of the languages in
+their own names, with Automatic first. A pick is kept under the `localStorage` key
+`colorfetti-locale`, separate from the settings; Automatic and Reset settings remove it.
+Text changes in place, without a reload, and images and settings stay.
+
+The modules in `src/lib` return message keys or codes, not sentences. Palette names,
+product names, file suffixes, the web manifest and the page's description stay in
+English. Quotes of English labels elsewhere in this document name the English text.
+
 ## Plain color descriptions — October 21, 2026
 
 Palette swatch accessible labels/tooltips include approximate familiar descriptions
@@ -904,15 +922,16 @@ narrowest phone.
 ### The More menu
 
 The More button is the last button in the top bar, at every width. It opens a small menu
-that drops down below it, lined up with its right edge, with five or six rows, each an
+that drops down below it, lined up with its right edge, with six or seven rows, each an
 icon and a word or two. The rows are in three groups with a thin line between them: what
-the app is set to (the theme, Install), what tells about it (Help, GitHub, Terms & privacy), and what
+the app is set to (the theme, the language, Install), what tells about it (Help, GitHub, Terms & privacy), and what
 throws things away (Reset settings).
 
 - Dark mode or Light mode, first: switches to the theme it names, which is always the one
   not showing. The icon is a moon or a sun. A pick that differs from the system setting is
   kept between visits (see "Remembered settings"); picking the system's own theme goes
   back to following the system. The browser's bar color follows the theme showing.
+- Language: a native list of the languages (see "Languages").
 - Install: asks the browser to install Colorfetti as an app (see "Installing"). The row
   is there only while the browser offers that.
 - Help: closes the menu and opens the help (see "Help and welcome").
