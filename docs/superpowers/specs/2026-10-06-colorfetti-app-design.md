@@ -9,9 +9,13 @@ is in the app's bundle and is the fallback, and every other language downloads w
 is used. The first language of the browser that the app has is chosen before the first
 draw, for which the app waits at most 1.5 seconds.
 
-A Language row in the More menu, after the theme, is a native list of the languages in
-their own names, with Automatic first. A pick is kept under the `localStorage` key
-`colorfetti-locale`, separate from the settings; Automatic and Reset settings remove it.
+A Language row in the More menu, after the theme, names the language in use at its right
+end. It opens a list in place of the menu's other rows, drawn as they are, and closes it
+again. The list starts with Browser language, which names the language it gives, then has
+the languages in their own names; a check marks the pick. Picking closes the menu, as every
+row does, and the up and down arrow keys move through the list. A pick is kept under the
+`localStorage` key `colorfetti-locale`, separate from the settings; Browser language and
+Reset settings remove it.
 Text changes in place, without a reload, and images and settings stay.
 
 The modules in `src/lib` return message keys or codes, not sentences. Palette names,
@@ -931,7 +935,7 @@ throws things away (Reset settings).
   not showing. The icon is a moon or a sun. A pick that differs from the system setting is
   kept between visits (see "Remembered settings"); picking the system's own theme goes
   back to following the system. The browser's bar color follows the theme showing.
-- Language: a native list of the languages (see "Languages").
+- Language: opens the list of languages (see "Languages").
 - Install: asks the browser to install Colorfetti as an app (see "Installing"). The row
   is there only while the browser offers that.
 - Help: closes the menu and opens the help (see "Help and welcome").

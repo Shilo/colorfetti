@@ -39,7 +39,7 @@
     "darkMode": "Dark mode",
     "lightMode": "Light mode",
     "language": "Language",
-    "languageAuto": "Automatic",
+    "languageAuto": "Browser language",
     "install": "Install",
     "help": "Help",
     "terms": "Terms & privacy",

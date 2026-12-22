@@ -38,7 +38,7 @@
     "darkMode": "ダークモード",
     "lightMode": "ライトモード",
     "language": "言語",
-    "languageAuto": "自動",
+    "languageAuto": "ブラウザの言語",
     "install": "インストール",
     "help": "ヘルプ",
     "terms": "利用規約とプライバシー",

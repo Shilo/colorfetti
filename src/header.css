@@ -33,13 +33,11 @@
   :root .help thead th:nth-child(2) { width: 31%; }
 }
 
-/* The language picker is a row of the More menu. The native select fills the row,
-   so all of it opens the list. */
-:root .more .menu-language { position: relative; gap: 8px; padding-right: 12px; cursor: pointer; }
-:root .more .menu-language select {
-  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0;
-  appearance: none; background: transparent; color: inherit; font: inherit; cursor: pointer;
-}
-:root .more .menu-language option { background: var(--surface); color: var(--fg); }
-:root .more .menu-language > .ico { pointer-events: none; }
-:root .more .menu-language:has(select:focus-visible) { outline: 2px solid var(--gl-border-focus); outline-offset: -2px; }
+/* The language row of the More menu opens the list of languages in place of the other rows.
+   Only the chosen language shows its check; the others keep its room. */
+:root .more .menu-detail { margin-left: auto; padding-left: 16px; color: var(--muted); font-weight: 500; }
+:root .more .menu-language > .ico:last-child { margin-left: auto; color: var(--muted); }
+:root .more .menu-detail + .ico:last-child { margin-left: 0; }
+:root .more .menu-language[aria-expanded=true] > .ico:last-child { rotate: 180deg; }
+.menu-languages { display: grid; gap: 2px; }
+:root .more .menu-languages [aria-pressed=false] > .ico { visibility: hidden; }

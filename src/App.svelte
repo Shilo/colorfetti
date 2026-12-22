@@ -1,6 +1,7 @@
 <script>
   import { SvelteMap } from 'svelte/reactivity';
-  import { t, getChoice, getLocales, localeName, setLocale, resetLocale } from 'whisper-i18n/svelte';
+  import { t, getChoice, getLocale, getLocales, localeName, setLocale, resetLocale } from 'whisper-i18n/svelte';
+  import { matchLocale } from 'whisper-i18n';
   import { analyze, mask, hexToRgb, autoThreshold, spritesOf } from './lib/recolor.js';
   import { unify } from './lib/recolor.js';
   import { saveOne, saveAll, copyOne, pngBlob, downloadName, fileBytes } from './lib/save.js';
@@ -339,15 +340,19 @@
       if (installOffer === offer) installOffer = null;
     }
   }
-  // The picker shows what was chosen, and Automatic follows the browser. A language whose file
-  // cannot be loaded leaves the current one in place, and the picker goes back to it.
-  async function pickLanguage(e) {
-    const picker = e.currentTarget;
-    if (!picker.value) return resetLocale();
-    if (await setLocale(picker.value) === false) {
-      picker.value = getChoice() ?? '';
-      say(t('toast.languageFailed'));
-    }
+  // The list of languages takes the place of the More menu's other rows. Without an id the
+  // language follows the browser; one whose file cannot be loaded leaves the current one in place.
+  let languagesOpen = $state(false);
+  async function pickLanguage(id) {
+    if (!id) return resetLocale();
+    if (await setLocale(id) === false) say(t('toast.languageFailed'));
+  }
+  function stepLanguages(e) {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const rows = [...e.currentTarget.children];
+    rows[(rows.indexOf(document.activeElement) + step + rows.length) % rows.length].focus();
   }
   function share(item, trigger) {
     shareSession++;
@@ -1209,34 +1214,46 @@
 </dialog>
 <!-- The More menu drops down from the More button. Any click closes it too. Its rows are in three
      groups with a line between: what the app is set to, what tells about it, and what throws things away. -->
-<dialog class="more glass-popover" bind:this={more} aria-label={t('app.more')} use:backdropDismiss onclick={e => { if (e.target !== more) more.close(); }}>
+<dialog class="more glass-popover" bind:this={more} aria-label={t('app.more')} use:backdropDismiss onclose={() => (languagesOpen = false)} onclick={e => { if (e.target !== more) more.close(); }}>
   {#if items.length}<button class="btn glass-btn danger menu-clear" onclick={() => { more.close(); clearConfirm.showModal(); }}><PixelIcon name="trash" />{t('app.removeAll')}</button>{/if}
-  <button class="btn glass-btn" onclick={() => (themePick = otherTheme === systemTheme ? undefined : otherTheme)}>
-    <PixelIcon name={otherTheme === 'dark' ? 'moon' : 'sun'} />{otherTheme === 'dark' ? t('menu.darkMode') : t('menu.lightMode')}
-  </button>
-  <!-- A click in the picker must not reach the dialog, where any click closes the menu. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <label class="btn glass-btn menu-language" onclick={e => e.stopPropagation()}>
-    <PixelIcon name="language" />
-    <select aria-label={t('menu.language')} value={getChoice() ?? ''} onchange={pickLanguage}>
-      <option value="">{t('menu.languageAuto')}</option>
-      {#each getLocales() as id}<option value={id} lang={id}>{localeName(id)}</option>{/each}
-    </select>
-    <PixelIcon name="caret" />
-  </label>
-  {#if installOffer}
-    <button class="btn glass-btn" onclick={install}><PixelIcon name="save" />{t('menu.install')}</button>
+  {#if !languagesOpen}
+    <button class="btn glass-btn" onclick={() => (themePick = otherTheme === systemTheme ? undefined : otherTheme)}>
+      <PixelIcon name={otherTheme === 'dark' ? 'moon' : 'sun'} />{otherTheme === 'dark' ? t('menu.darkMode') : t('menu.lightMode')}
+    </button>
   {/if}
-  <hr />
-  <button class="btn glass-btn" onclick={() => { more.close(); help.showModal(); }}><PixelIcon name="help" />{t('menu.help')}</button>
-  <a class="btn glass-btn" href="https://github.com/Shilo/colorfetti" target="_blank" rel="noopener">
-    <PixelIcon name="github" />GitHub<PixelIcon name="out" />
-  </a>
-  <a class="btn glass-btn" href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener">
-    <PixelIcon name="terms" />{t('menu.terms')}<PixelIcon name="out" />
-  </a>
-  <hr />
-  <button class="btn undo glass-btn" onclick={() => { more.close(); deleteImports = false; confirm.showModal(); }}><PixelIcon name="reset" />{t('menu.reset')}</button>
+  <!-- The row opens and closes the list, so its click must not reach the dialog, where any click closes the menu. -->
+  <button class="btn glass-btn menu-language" aria-expanded={languagesOpen} onclick={e => { e.stopPropagation(); languagesOpen = !languagesOpen; }}>
+    <PixelIcon name="language" />{t('menu.language')}
+    {#if !languagesOpen}<span class="menu-detail" lang={getLocale()}>{localeName(getLocale())}</span>{/if}
+    <PixelIcon name="caret" />
+  </button>
+  {#if languagesOpen}
+    {@const browserLocale = matchLocale(navigator.languages, getLocales()) || 'en'}
+    <hr />
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div class="menu-languages" role="group" aria-label={t('menu.language')} onkeydown={stepLanguages}>
+      <button class="btn glass-btn" aria-pressed={!getChoice()} onclick={() => pickLanguage()}>
+        <PixelIcon name="check" />{t('menu.languageAuto')}<span class="menu-detail" lang={browserLocale}>{localeName(browserLocale)}</span>
+      </button>
+      {#each getLocales() as id}
+        <button class="btn glass-btn" lang={id} aria-pressed={getChoice() === id} onclick={() => pickLanguage(id)}><PixelIcon name="check" />{localeName(id)}</button>
+      {/each}
+    </div>
+  {:else}
+    {#if installOffer}
+      <button class="btn glass-btn" onclick={install}><PixelIcon name="save" />{t('menu.install')}</button>
+    {/if}
+    <hr />
+    <button class="btn glass-btn" onclick={() => { more.close(); help.showModal(); }}><PixelIcon name="help" />{t('menu.help')}</button>
+    <a class="btn glass-btn" href="https://github.com/Shilo/colorfetti" target="_blank" rel="noopener">
+      <PixelIcon name="github" />GitHub<PixelIcon name="out" />
+    </a>
+    <a class="btn glass-btn" href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener">
+      <PixelIcon name="terms" />{t('menu.terms')}<PixelIcon name="out" />
+    </a>
+    <hr />
+    <button class="btn undo glass-btn" onclick={() => { more.close(); deleteImports = false; confirm.showModal(); }}><PixelIcon name="reset" />{t('menu.reset')}</button>
+  {/if}
 </dialog>
 <!-- Native dialog handles focus/inertness; GlassKit provides the centered modal anatomy. -->
 <dialog class="glass-modal-overlay is-active reset-modal" bind:this={confirm}

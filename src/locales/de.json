@@ -39,7 +39,7 @@
     "darkMode": "Dunkler Modus",
     "lightMode": "Heller Modus",
     "language": "Sprache",
-    "languageAuto": "Automatisch",
+    "languageAuto": "Browsersprache",
     "install": "Installieren",
     "help": "Hilfe",
     "terms": "Nutzung & Datenschutz",
