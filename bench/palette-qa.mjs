@@ -476,7 +476,7 @@ try {
   await raceEditor.getByRole('alert').waitFor({timeout:30000});
   assert.equal(await raceEditor.getAttribute('aria-label'),'Import palette','Late failure replaced import editor');
   assert.equal(await raceEditor.getByLabel('Name',{exact:true}).inputValue(),'Draft while exporting');
-  assert.deepEqual(await raceEditor.locator('.palette-review-swatch').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Select color 1 #000000','Select color 2 #ffffff']);
+  assert.deepEqual(await raceEditor.locator('.palette-review-swatch').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Select color 1, approximately black, #000000','Select color 2, approximately white, #ffffff']);
   assert.equal(await raceEditor.getByRole('button',{name:'Save palette',exact:true}).isEnabled(),true);
   assert.match(await raceEditor.getByRole('alert').textContent(),/GIF export using Exact256 .*No file was downloaded\./);
   assert.equal(await page.locator('dialog[open]').count(),1,'Late failure stacked a replacement modal');
@@ -591,7 +591,7 @@ try {
   assert.equal(await sessionDraft.getByLabel('Name',{exact:true}).inputValue(),'Uncommitted session draft');
   assert.equal(await sessionDraft.getByRole('button',{name:'Paste colors',exact:true}).getAttribute('aria-pressed'),'true');
   assert.equal(await sessionDraft.getByLabel('Colors or Lospec link',{exact:true}).inputValue(),'#112233 #445566');
-  assert.deepEqual(await sessionDraft.locator('.palette-review-swatch').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Select color 1 #654321']);
+  assert.deepEqual(await sessionDraft.locator('.palette-review-swatch').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Select color 1, approximately dark brown, #654321']);
   await sessionDraft.getByRole('button',{name:'Cancel',exact:true}).click(); await sessionDraft.waitFor({state:'detached'});
   await openStoragePicker();
   await storageDriver.evaluate(record=>localStorage.setItem('colorfetti-palettes-v1',JSON.stringify({version:1,palettes:[record]})),storageRecord);

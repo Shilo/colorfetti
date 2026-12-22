@@ -257,7 +257,7 @@ button { font: inherit; color: inherit; }
 }
 .help kbd .ico { width: 10px; height: 10px; vertical-align: -1px; }
 .help footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
-.help footer .btn { padding: 0 20px; font-size: 14px; }
+.help footer .btn { padding: 0 16px; font-size: 14px; }
 .help footer .help-trailer {
   color: var(--fg); text-decoration: none;
 }

@@ -1,6 +1,6 @@
 <script>
   import { untrack } from 'svelte';
-  import { t, has, formatNumber } from 'whisper-i18n/svelte';
+  import { t, has, formatNumber, getLocale } from 'whisper-i18n/svelte';
   import PixelIcon from './PixelIcon.svelte';
   import ColorField from './ColorField.svelte';
   import { parseColorCode } from './lib/color-code.js';
@@ -42,6 +42,8 @@
   let controller;
   const maxColors = initial.maxColors ?? 256;
   const pageSize = 64;
+  // The color names are labels; inside a sentence they start small, as this language writes it.
+  const colorPhrase = color => t(`colors.${describeColor(color)}`).toLocaleLowerCase(getLocale());
   const pages = $derived(Math.max(1, Math.ceil(colors.length / pageSize)));
   const visible = $derived(colors.slice(page * pageSize, (page + 1) * pageSize));
   const selectedColor = $derived(selected.length === 1 ? colors[selected[0]] : null);
@@ -239,8 +241,8 @@
   {#each visible as color, offset}
     {@const index = page * pageSize + offset}
     <button class="palette-review-swatch" class:is-selected={selected.includes(index)} style:background-color={color}
-      aria-label={t('editor.swatch', { number: index + 1, color: t(`colors.${describeColor(color)}`), hex: color })} aria-pressed={selected.includes(index)} disabled={!!busy} onclick={() => toggle(index)}
-      use:tooltip={t('editor.swatchHint', { hex: color, color: t(`colors.${describeColor(color)}`) })}><canvas aria-hidden="true" use:paintPaletteSwatch={color}></canvas></button>
+      aria-label={t('editor.swatch', { number: index + 1, color: colorPhrase(color), hex: color })} aria-pressed={selected.includes(index)} disabled={!!busy} onclick={() => toggle(index)}
+      use:tooltip={t('editor.swatchHint', { hex: color, color: colorPhrase(color) })}><canvas aria-hidden="true" use:paintPaletteSwatch={color}></canvas></button>
   {/each}
   </div>
   {#if pages > 1}<nav class="palette-review-pages" aria-label={t('editor.pages')}><button class="btn glass-btn" disabled={page === 0} onclick={() => page--}>{t('editor.previous')}</button><span>{page + 1} / {pages}</span><button class="btn glass-btn" disabled={page >= pages - 1} onclick={() => page++}>{t('editor.next')}</button></nav>{/if}
