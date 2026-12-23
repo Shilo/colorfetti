@@ -11,9 +11,7 @@
   let { app } = $props();
   let stage = $state(), thrower = $state(), floor = $state(['icecreamgb']), next = $state('icecreamgb'), status = $state('');
   let small = $state(innerWidth < 900);
-  const cast = $derived(small
-    ? [{ guest: guest('flamingo') }, { guest: guest('duck'), carry: harbor(true), wide: 8 }, { guest: guest('crabWaiter'), carry: icon(true), wide: 13 }]
-    : [{ guest: guest('flamingo') }, { guest: guest('duck'), carry: harbor(false), wide: 8 }, { guest: guest('crabWaiter'), carry: icon(false), wide: 13 }, { guest: guest('skeleton') }]);
+  const cast = $derived([{ guest: guest('flamingo') }, { guest: guest('duck'), carry: harbor(small), wide: 8 }, { guest: guest('crabWaiter'), carry: icon(small), wide: 13 }, { guest: guest('skeleton') }]);
   const palette = $derived(paletteOf(next));
 
   function pick(id, from) {

@@ -18,6 +18,6 @@
     <h2>{t('finale.title')}</h2>
     <p>{t('finale.text')}</p>
   </div>
-  <Stage {cast} {layout} palettes={[]} height={small ? '270px' : 'var(--run)'} label={t('finale.scene')} />
+  <Stage {cast} {layout} palettes={[]} height={small ? '234px' : 'var(--run)'} label={t('finale.scene')} />
   <a class="pool" href={app}><span>{t('nav.open')}</span></a>
 </section>
