@@ -68,7 +68,7 @@
   "app": {
     "title": "Partiden uygulamaya.",
     "shot": "Bilgisayarda Colorfetti. Konuklar yan yana duruyor. Hepsinde kullanılan palet: {name}. Altta palet ve kaydetme düğmeleri var.",
-    "phone": "Telefonda Colorfetti. Düğmelere başparmağınızla rahatça ulaşabilirsiniz.",
+    "phone": "Telefonda Colorfetti. Palet listesi açık ve başparmağınızla rahatça ulaşılıyor.",
     "images": "Görselleri toplu renklendirin",
     "imagesText": "Görselleri sürükleyip bırakın, yapıştırın ya da seçin. Tek bir palet hepsini yeniden renklendirir.",
     "palettes": "Palet seçin veya içe aktarın",

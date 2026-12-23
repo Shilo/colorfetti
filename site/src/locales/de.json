@@ -68,7 +68,7 @@
   "app": {
     "title": "Das war die Party. Das ist die App.",
     "shot": "Colorfetti auf einem Computer: Die Gäste liegen als Kacheln nebeneinander, alle in derselben Palette: {name}. Darunter sind die Paletten und die Knöpfe zum Speichern.",
-    "phone": "Colorfetti auf einem Smartphone, alle Knöpfe in Reichweite des Daumens.",
+    "phone": "Colorfetti auf einem Smartphone, mit geöffneten Paletten in Reichweite des Daumens.",
     "images": "Viele Bilder auf einmal umfärben",
     "imagesText": "Zieh sie hinein, füge sie ein oder wähle sie aus: Eine Palette färbt alle um.",
     "palettes": "Palette wählen oder importieren",

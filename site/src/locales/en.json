@@ -68,7 +68,7 @@
   "app": {
     "title": "That was the party. This is the app.",
     "shot": "Colorfetti on a computer: the guests lie side by side as image tiles, all in the palette {name}, with the palette and save buttons below.",
-    "phone": "Colorfetti on a phone, with the buttons within reach of your thumb.",
+    "phone": "Colorfetti on a phone, with the palettes open within reach of your thumb.",
     "images": "Recolor many images at once",
     "imagesText": "Drop, paste or choose them, and one palette recolors them all.",
     "palettes": "Choose or import a palette",

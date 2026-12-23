@@ -68,7 +68,7 @@
   "app": {
     "title": "De la fête à l’appli.",
     "shot": "Colorfetti sur ordinateur. Les invités sont côte à côte, tous dans les couleurs de la palette {name}. Les boutons de palette et d’enregistrement sont en dessous.",
-    "phone": "Colorfetti sur téléphone, avec les boutons à portée de pouce.",
+    "phone": "Colorfetti sur téléphone, avec les palettes ouvertes à portée de pouce.",
     "images": "Recolorez plusieurs images à la fois",
     "imagesText": "Glissez, collez ou sélectionnez vos images. Une seule palette les recolore toutes.",
     "palettes": "Choisissez ou importez une palette",
