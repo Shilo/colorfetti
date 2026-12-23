@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Colorfetti: throw your pixels a palette party</title>
+    <meta name="description" content="Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser." />
+    <link rel="canonical" href="https://shilo.github.io/colorfetti/party/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Colorfetti" />
+    <meta property="og:title" content="Colorfetti: throw your pixels a palette party" />
+    <meta property="og:description" content="Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser." />
+    <meta property="og:url" content="https://shilo.github.io/colorfetti/party/" />
+    <meta property="og:image" content="https://shilo.github.io/colorfetti/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The Colorfetti logo among colorful confetti, with the line Throw your pixels a palette party. Recolor images and animations." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="../public/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../public/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="../public/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#fffdf9" />
+    <!-- The lights, before the first paint: the visitor's own choice, or the system's. -->
+    <script>
+      let lights;
+      try { lights = localStorage.getItem('colorfetti-site-theme'); } catch { /* No storage: the system decides. */ }
+      if (lights !== 'light' && lights !== 'dark') lights = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = lights;
+      document.querySelector('meta[name=theme-color]').content = lights === 'dark' ? '#17181d' : '#fffdf9';
+    </script>
+  </head>
+  <body>
+    <div id="page"></div>
+    <noscript>
+      <h1>Throw your pixels a palette party.</h1>
+      <p>Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser. Colorfetti and this page need JavaScript.</p>
+      <p><a href="../">Open Colorfetti</a></p>
+    </noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "title": "Colorfetti: throw your pixels a palette party",
+    "description": "Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser."
+  },
+  "nav": {
+    "skip": "Skip to the content",
+    "home": "Colorfetti, top of the page",
+    "open": "Open Colorfetti",
+    "language": "Language",
+    "automatic": "Automatic",
+    "languageFailed": "That language could not be loaded. Please try again.",
+    "lightsOff": "Turn the lights off",
+    "lightsOn": "Turn the lights on"
+  },
+  "hero": {
+    "title": "Throw your pixels a palette party.",
+    "text": "Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.",
+    "facts": "Free. Nothing to install. Images stay on your device.",
+    "scene": "A line of dancing guests: a pink flamingo, an orange crab, and two ducks that carry a painted harbor and a music icon. On the left they have their original colors. On the right they stand on a giant piece of confetti and all wear one palette: {name}.",
+    "before": "Original colors",
+    "rule": "One palette. Every image wears it.",
+    "by": "by {author}",
+    "throw": "Throw another palette",
+    "palettes": "Choose a palette",
+    "status": "{name}, {colors}. Every image on the floor changed.",
+    "pause": "Pause the dance",
+    "play": "Start the dance"
+  },
+  "colors": {
+    "one": "{count} color",
+    "other": "{count} colors"
+  }
+}

@@ -10,6 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "dev:site": "vite --config site/vite.config.js",
+    "build:site": "vite build --config site/vite.config.js",
     "test": "npm run check:locales && vitest run",
     "check:locales": "whisper-i18n check"
   },
@@ -28,7 +30,7 @@
     "whisper-i18n": "^3.1.1"
   },
   "whisper-i18n": {
-    "locales": "src/locales",
+    "locales": ["src/locales", { "dir": "site/src/locales", "source": "en", "usage": "site/src" }],
     "source": "en",
     "usage": "src"
   }
