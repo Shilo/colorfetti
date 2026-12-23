@@ -37,24 +37,32 @@
   </div>
   <Stage bind:this={stage} {cast} layout={heroLayout} bind:palettes={floor} label={t('hero.scene', { name: now.name })} height={small ? 'var(--floor-small)' : 'var(--floor-wide)'} onland={landed} />
   <div class="under">
-    <div class="original">
-      <h2>{t('hero.rule')}</h2>
-      <button class="quiet" aria-pressed={motion.paused} onclick={() => (motion.paused = !motion.paused)}><Icon name={motion.paused ? 'play' : 'pause'} size={18} />{motion.paused ? t('hero.play') : t('hero.pause')}</button>
-    </div>
-    <div class="palette">
-      <div class="now">
-        <p><b>{now.name}</b> <span>{colors(now)}{#if now.source.url}, <a href={now.source.url}>{t('hero.by', { author: now.source.credit })}</a>{/if}</span></p>
-        <button class="throw" bind:this={thrower} onclick={() => pick(THROWS[(THROWS.indexOf(next) + 1) % THROWS.length], thrower)}>{t('hero.throw')}</button>
-      </div>
-      <fieldset class="chips">
-        <legend class="hidden">{t('hero.palettes')}</legend>
-        {#each PALETTES as palette (palette.id)}
-          {@const id = palette.id.slice(7)}
-          <label class="chip"><input type="radio" name="palette" value={id} checked={next === id} onchange={event => pick(id, event.currentTarget.parentElement)} />
-            <span style:--colors={`linear-gradient(90deg,${palette.colors.map((color, i, all) => `${color} ${i / all.length * 100}% ${(i + 1) / all.length * 100}%`).join(',')})`}></span><em>{palette.name}</em></label>
-        {/each}
-      </fieldset>
-    </div>
+    <!-- On a phone the palettes come first, right under the floor. -->
+    {#if small}{@render palettes()}{@render original()}{:else}{@render original()}{@render palettes()}{/if}
     <p class="hidden" role="status">{status}</p>
   </div>
 </section>
+
+{#snippet original()}
+  <div class="original">
+    <h2>{t('hero.rule')}</h2>
+    <button class="quiet" onclick={() => (motion.paused = !motion.paused)}><Icon name={motion.paused ? 'play' : 'pause'} size={18} />{motion.paused ? t('hero.play') : t('hero.pause')}</button>
+  </div>
+{/snippet}
+
+{#snippet palettes()}
+  <div class="palette">
+    <div class="now">
+      <p><b>{now.name}</b> <span>{colors(now)}{#if now.source.url}, <a href={now.source.url}>{t('hero.by', { author: now.source.credit })}</a>{/if}</span></p>
+      <button class="throw" bind:this={thrower} onclick={() => pick(THROWS[(THROWS.indexOf(next) + 1) % THROWS.length], thrower)}>{t('hero.throw')}</button>
+    </div>
+    <fieldset class="chips">
+      <legend class="hidden">{t('hero.palettes')}</legend>
+      {#each PALETTES as palette (palette.id)}
+        {@const id = palette.id.slice(7)}
+        <label class="chip"><input type="radio" name="palette" value={id} checked={next === id} onchange={event => pick(id, event.currentTarget.parentElement)} />
+          <span style:--colors={`linear-gradient(90deg,${palette.colors.map((color, i, all) => `${color} ${i / all.length * 100}% ${(i + 1) / all.length * 100}%`).join(',')})`}></span><em>{palette.name}</em></label>
+      {/each}
+    </fieldset>
+  </div>
+{/snippet}

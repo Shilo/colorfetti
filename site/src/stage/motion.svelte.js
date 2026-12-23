@@ -1,8 +1,9 @@
 // One clock for every stage on the page, so that everybody dances to the same beat.
 const query = matchMedia('(prefers-reduced-motion: reduce)');
-export const motion = $state({ paused: false, reduced: query.matches });
-query.addEventListener('change', () => { motion.reduced = query.matches; wake(); });
-export const still = () => motion.paused || motion.reduced;
+// With reduced motion the dance starts paused, and only the visitor's own click starts it.
+export const motion = $state({ paused: query.matches, reduced: query.matches });
+query.addEventListener('change', () => { motion.reduced = motion.paused = query.matches; wake(); });
+export const still = () => motion.paused;
 
 const stages = new Set();
 let request = 0, last = 0;

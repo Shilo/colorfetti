@@ -1,7 +1,7 @@
 <script>
   // A stretch of the floor: pieces of confetti (plain boxes) and, above them, one canvas with the
   // dancing guests. `throwPiece` is the throw: the new piece flies in and lands under everybody.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { FLOORS, paletteOf } from './colors.js';
   import { Line, TILE } from './line.js';
   import { join, motion, still, wake } from './motion.svelte.js';
@@ -15,12 +15,14 @@
   let line;
 
   // Whole device pixels for every art pixel, also at 125 % or 150 % display scaling.
+  // The steps are the ones of the style sheet, which sets the height of each floor.
   function fit() {
     if (!line || !box) return;
-    const density = devicePixelRatio || 1, target = box.clientWidth >= 1700 ? 5 : box.clientWidth >= 900 ? 4 : narrow;
-    scale = Math.max(1, Math.round(target * density)) / density;
-    width = Math.ceil(box.clientWidth / scale); high = Math.floor(box.clientHeight / scale);
-    line.resize(width, high, lights.dark);
+    const density = devicePixelRatio || 1, target = innerWidth >= 1700 ? 5 : innerWidth >= 1200 ? 4 : innerWidth >= 900 ? 3 : narrow;
+    const size = Math.max(1, Math.round(target * density)) / density, across = Math.ceil(box.clientWidth / size), down = Math.floor(box.clientHeight / size);
+    if (size !== scale || across !== width || down !== high) settle(); // what is in the air aimed at the old floor
+    scale = size; width = across; high = down;
+    line.resize(width, high, lights.dark, innerWidth < 900);
     pieces = line.pieces;
   }
 
@@ -30,15 +32,32 @@
     fit();
     const leave = join(canvas, line), watch = new ResizeObserver(fit);
     watch.observe(box);
-    return () => { leave(); watch.disconnect(); };
+    const hidden = () => { if (document.hidden) { settle(); line.calm(); } };
+    document.addEventListener('visibilitychange', hidden);
+    return () => { leave(); watch.disconnect(); document.removeEventListener('visibilitychange', hidden); };
   });
-  $effect(() => { lights.dark; motion.paused; motion.reduced; if (line) { line.quiet = motion.reduced; fit(); wake(); } });
+  $effect(() => { lights.dark; if (line) { fit(); wake(); } });
+  $effect(() => {
+    const { paused, reduced } = motion;
+    untrack(() => { if (line) { if (paused) { settle(); line.calm(); } line.quiet = paused && reduced; wake(); } });
+  });
   $effect(() => { if (line && cast !== line.cast) { line.cast = cast; line.draw(); } });
 
   const FLIGHT = 430;
   let order = 0;
+  // Everything in the air is on the floor at once. With `index`, only what flies to that piece.
+  function settle(index) {
+    for (const flight of [...flying]) if (index == null || flight.index === index) finish(flight.key);
+  }
+  function finish(key) {
+    const flight = flying.find(other => other.key === key);
+    if (!flight) return; // already settled
+    flying = flying.filter(other => other.key !== key);
+    land(flight.index, flight.id);
+  }
   export function throwPiece(index, id, from) {
-    if (still() || !from) return land(index, id);
+    settle(index); // a quick second throw: the first one lands now, so every throw counts
+    if (still() || !from || !box.animate) return land(index, id);
     const piece = pieces[index], area = box.getBoundingClientRect();
     const to = { x: piece.x * scale, y: piece.y * scale, w: piece.w * scale, h: piece.h * scale };
     const start = { x: from.left + from.width / 2 - area.left - to.x - to.w / 2, y: from.top + from.height / 2 - area.top - to.y - to.h / 2, s: Math.max(.06, from.width / to.w) };
@@ -53,12 +72,13 @@
   }
   function fly(node, flight) {
     const run = node.animate(flight.frames, { duration: FLIGHT, fill: 'forwards' });
-    run.onfinish = () => { land(flight.index, flight.id); flying = flying.filter(other => other.key !== flight.key); };
-    return { destroy: () => run.cancel() };
+    const late = setTimeout(() => finish(flight.key), FLIGHT + 200); // in case the browser never says that it is over
+    run.onfinish = () => finish(flight.key);
+    return { destroy: () => { clearTimeout(late); run.cancel(); } };
   }
   function land(index, id) {
     palettes[index] = id;
-    if (line && still()) { line.palettes[index] = id; line.draw(); }
+    if (line && (still() || document.hidden)) { line.palettes[index] = id; line.draw(); }
     else if (line) { // it hits the floor, gives a little and lies still
       line.impact(index, id);
       box.children[index].animate([{ transform: 'scale(1.05)' }, { transform: 'scale(.992)', offset: .55 }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });

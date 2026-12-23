@@ -24,7 +24,8 @@
   });
   $effect(() => {
     const first = document.querySelector('.hero .party');
-    const watch = new IntersectionObserver(([entry]) => { past = !entry.isIntersecting && entry.boundingClientRect.top < 80; });
+    const bar = document.querySelector('.bar').offsetHeight; // under it, the button is gone too
+    const watch = new IntersectionObserver(([entry]) => { past = !entry.isIntersecting && entry.boundingClientRect.top < bar; }, { rootMargin: `-${bar}px 0px 0px` });
     watch.observe(first);
     return () => watch.disconnect();
   });

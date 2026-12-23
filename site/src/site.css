@@ -46,7 +46,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
 .home img { display: block; }
 .bar-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; font-size: 16px; white-space: nowrap; }
 .bar-button:active { background: var(--line); }
-.language { position: relative; }
+.language { position: relative; flex: 0 1 auto; min-width: 0; }
+.language > .bar-button { max-width: 100%; }
+.language-name { overflow: hidden; text-overflow: ellipsis; }
 .language-word { color: var(--soft); }
 .bar-open { margin-inline-start: 8px; }
 
@@ -178,6 +180,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
 }
 
 @media (min-width: 1700px) { :root { --floor-wide: 480px; --frames: 530px; --rooms: 410px; --run: 525px; } }
+@media (min-width: 900px) and (max-width: 1199px) { :root { --floor-wide: 288px; --frames: 318px; --rooms: 246px; --run: 315px; } }
 @media (max-width: 899px) {
   :root { --bar: 56px; }
   .language-word, .bar-open { display: none; }
@@ -194,7 +197,6 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .hero .stage { margin-top: -16px; pointer-events: none; }
   .under { grid-template-columns: 1fr; gap: 12px; padding: 12px var(--gap) 40px; }
   .under > div:first-child, .palette { padding: 0; }
-  .palette { order: -1; }
   .throw { width: 100%; }
   .chips { grid-template-columns: repeat(3, 1fr); }
   .frames .text, .onebit .text, .finale .text { grid-template-columns: 1fr; }
@@ -211,5 +213,10 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .dock.show { transform: none; }
   .dock .party { width: 100%; } .dock .party span { width: 100%; justify-content: center; min-height: 48px; }
 }
-@media (max-width: 359px) { .language-name { display: none; } }
+@media (max-width: 339px) { .language-name { display: none; } }
+@media (forced-colors: active) {
+  .piece, .piece i, .chip span { forced-color-adjust: none; }
+  .party span, .throw, .pool, .face { border: 2px solid; }
+  .chip:has(:checked), .cut[aria-checked='true'] { outline: 3px solid Highlight; outline-offset: 2px; }
+}
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

@@ -16,18 +16,18 @@ export class Line {
   leap = null; // the jump that a thrown piece causes: { left, height, speed, after }
   shake = 0;
 
-  // layout(width, height) returns, in art pixels: `pieces`, the `places` of the line, and `solos`,
+  // layout(width, height, small) returns, in art pixels: `pieces`, the `places` of the line, and `solos`,
   // who dance on one spot ({ member, x, y, on }) or stand still as one drawing ({ ..., pose }).
   constructor(canvas, { cast, layout, start = 0 }) {
     this.canvas = canvas; this.pen = canvas.getContext('2d');
     this.cast = cast; this.layout = layout; this.palettes = []; this.bar0 = start;
   }
 
-  resize(width, height, dark) {
+  resize(width, height, dark, small) {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     this.dark = dark;
-    Object.assign(this, { places: [], solos: [] }, this.layout(width, height));
+    Object.assign(this, { places: [], solos: [] }, this.layout(width, height, small));
     this.draw();
   }
 
@@ -43,6 +43,12 @@ export class Line {
       if (Math.floor(before) !== Math.floor(this.time) && Math.floor(this.time) % 8 === 5) this.landed();
     }
     this.draw();
+  }
+
+  // Nothing in the air: everybody is back on the floor, on the next beat.
+  calm() {
+    this.leap = null; this.shake = 0; this.bits = [];
+    if (this.time % 2 < 1) this.time = Math.floor(this.time / 2) * 2 + 1;
   }
 
   // A piece is on its way and lands in `ms`: everybody jumps, and comes down on it.
@@ -64,6 +70,7 @@ export class Line {
     this.palettes[piece] = id;
     const { x, y, w, h } = this.pieces[piece], colors = paletteOf(id).colors;
     this.shake = 140;
+    this.bits.splice(0, this.bits.length - 110); // ten quick throws are not ten times the work
     for (let i = 0; i < 44; i++) {
       const top = i % 3 > 0, side = Math.random();
       this.bit(x + side * w, top ? y + 2 : y + h - 4, colors, (side - .5) * .1, top ? -.09 - Math.random() * .09 : -.05 - Math.random() * .05);
@@ -90,7 +97,7 @@ export class Line {
     for (const solo of this.solos) {
       const still = solo.pose ?? (quiet ? KICK : null), u = phase % 2;
       const hop = still == null && phase < 6 && u < 1 ? (phase < 4 ? 4 : 7) * 4 * u * (1 - u) : 0;
-      list.push({ face: 1, i: 0, ...solo, fixed: solo.pose != null, lift: hop, pose: still ?? Math.floor(phase), lit: solo.pose == null || !quiet && Math.floor(phase) === solo.pose });
+      list.push({ face: 1, i: 0, ...solo, fixed: solo.pose != null, lift: hop, pose: still ?? Math.floor(phase), lit: solo.pose == null || solo.pose === (quiet ? KICK : Math.floor(phase)) });
     }
     for (let i = 0; i + 1 < this.places.length; i++) {
       const here = this.places[i], next = this.places[i + 1];
@@ -138,7 +145,7 @@ export class Line {
     const { pen } = this, at = this.pieces.findIndex(p => x >= p.x && x < p.x + p.w && y > p.y && y <= p.y + p.h);
     const piece = this.pieces[at], floor = piece && FLOORS[this.palettes[at]];
     if (fixed && lit && piece) { // the frame that plays right now
-      pen.fillStyle = floor[this.dark ? 'foot' : 'mark'] ?? floor.foot;
+      pen.fillStyle = this.dark && floor.foot !== floor.night ? floor.foot : floor.mark;
       pen.fillRect(Math.round(x) - 20, Math.round(y) + 3, 40, 2);
     }
     const left = Math.round(x), top = Math.round(y), wide = Math.max(3, Math.round((member.wide ?? 9) * zoom - lift / 3));

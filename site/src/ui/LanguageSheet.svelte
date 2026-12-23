@@ -22,18 +22,25 @@
     if (open) requestAnimationFrame(() => sheet?.querySelector('[aria-checked="true"]')?.focus());
   }
   function close(focus) { if (open) { open = false; if (focus) button.focus(); } }
+  let turns = 0;
   async function choose(id) {
+    const turn = ++turns;
     failed = false;
     const done = id ? await setLocale(id) : await resetLocale();
+    if (turn !== turns) return; // another piece was chosen meanwhile
     if (done === false) { failed = true; return; }
     close(true);
   }
   function keys(event) {
     if (event.key === 'Escape') { event.stopPropagation(); return close(true); }
     const items = [...sheet.querySelectorAll('[role="menuitemradio"]')], at = items.indexOf(document.activeElement);
-    const step = { ArrowDown: at ? 2 : 1, ArrowUp: at > 2 ? -2 : -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    const to = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : step ? (at + step + items.length) % items.length : -1;
-    if (to < 0) return;
+    const last = items.length - 1; // 0 is the wide piece, then two to a row
+    const to = {
+      Home: 0, End: last,
+      ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at > 0 ? at - 1 : last,
+      ArrowDown: at <= 0 ? 1 : at + 2 > last ? 0 : at + 2, ArrowUp: at <= 0 ? last - 1 : at <= 2 ? 0 : at - 2,
+    }[event.key];
+    if (to == null) return;
     event.preventDefault(); items[to].focus();
   }
 </script>

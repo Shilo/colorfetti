@@ -13,8 +13,8 @@
 <section class="scene app">
   <h2>{t('app.title')}</h2>
   <div class="shots">
-    <img class="wide" src={shot('desktop')} width="1280" height="760" loading="lazy" decoding="async" alt={t('app.shot', { name: 'Mulfok 32' })} />
-    <img class="tall" src={shot('phone')} width="390" height="780" loading="lazy" decoding="async" alt={t('app.phone')} />
+    {#if shot('desktop')}<img class="wide" src={shot('desktop')} width="1280" height="760" loading="lazy" decoding="async" alt={t('app.shot', { name: 'Mulfok 32' })} />{/if}
+    {#if shot('phone')}<img class="tall" src={shot('phone')} width="390" height="780" loading="lazy" decoding="async" alt={t('app.phone')} />{/if}
   </div>
   <dl>
     {#each LIST as [title, text] (title)}<div><dt>{t(title)}</dt><dd>{t(text, { count: facts.presets })}</dd></div>{/each}

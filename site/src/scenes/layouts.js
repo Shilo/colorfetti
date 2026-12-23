@@ -1,10 +1,10 @@
-// Where the line walks, in art pixels. A place with `on` lies on that piece of confetti; `via` are
+// Where the line walks, in art pixels. `small` is the page's phone layout (under 900 px). A place with `on` lies on that piece of confetti; `via` are
 // the two steps before the jump onto it.
 
-// Wide: from left to right, and the piece fills the right half. Narrow: along the top, then a jump
+// Wide: from left to right, and the piece fills the right half. Small: along the top, then a jump
 // down onto a piece as wide as the screen, and back along it.
-export function heroLayout(w, h) {
-  if (w >= 225) {
+export function heroLayout(w, h, small) {
+  if (!small) {
     const middle = Math.round(w * .5), step = Math.round(w / 8), y = h - 22, places = [];
     for (let x = middle - Math.round(step / 2) - step * 4; x < middle; x += step) places.push({ x, y });
     for (let x = middle + Math.round(step / 2); x < w + step; x += step) places.push({ x, y, on: 0 });
@@ -18,20 +18,20 @@ export function heroLayout(w, h) {
   return { places, pieces: [{ x: 0, y: top + 12, w: w + 2, h: h - top - 14 }] };
 }
 
-// One dancer on a tall piece, and beside it (narrow: below it) all frames of the dance on a wide one.
-export const framesLayout = member => (w, h) => {
-  const wide = w >= 300, cell = wide ? Math.min(56, Math.floor((w - 116) / 4)) : Math.floor(w / 4), tall = 48;
+// One dancer on a tall piece, and beside it (small: below it) all frames of the dance on a wide one.
+export const framesLayout = member => (w, h, small) => {
+  const wide = !small, cell = wide ? Math.min(56, Math.floor((w - 116) / 4)) : Math.floor(w / 4), tall = 48;
   const sheet = wide ? { x: 0, y: 2, w: w - 116, h: tall * 2 + 8 } : { x: 0, y: h - tall * 2 - 10, w: w + 2, h: tall * 2 + 8 };
   const bar = wide ? { x: sheet.w + 8, y: 2, w: w - sheet.w - 8, h: h - 4 } : { x: Math.round(w / 2) - 54, y: 0, w: 108, h: sheet.y - 4 };
   const left = sheet.x + Math.round((sheet.w - cell * 4) / 2);
-  const solos = Array.from({ length: 8 }, (_, pose) => ({ member, pose, on: 1, x: left + cell * (pose % 4) + Math.round(cell / 2) - (pose === 7 && !wide ? 13 : 2), y: sheet.y + tall * (1 + Math.floor(pose / 4)) }));
+  const solos = Array.from({ length: 8 }, (_, pose) => ({ member, pose, on: 1, x: Math.min(left + cell * (pose % 4) + Math.round(cell / 2) - 2, sheet.x + sheet.w - 36), y: sheet.y + tall * (1 + Math.floor(pose / 4)) }));
   solos.push({ member, zoom: 2, on: 0, x: bar.x + Math.round(bar.w / 2) - 10, y: bar.y + bar.h - 9 });
   return { pieces: [bar, sheet], solos };
 };
 
 // Rooms with two colors, cut from one strip: each has its own height and width.
-export const roomsLayout = members => (w, h) => {
-  const wide = w >= 300, solos = [], pieces = [];
+export const roomsLayout = members => (w, h, small) => {
+  const wide = !small, solos = [], pieces = [];
   const add = (i, x, y, width, height) => {
     pieces.push({ x, y, w: width, h: height });
     solos.push({ member: members[i], own: true, x: x + Math.round(width / 2) - 1, y: y + height - (wide ? 8 : 5) });
@@ -54,8 +54,8 @@ export const roomsLayout = members => (w, h) => {
 };
 
 // A run along the edge of the button, then a dive into it.
-export const finaleLayout = colors => (w, h) => {
-  const hole = Math.round(w * (w >= 300 ? .68 : .7)), step = w >= 300 ? Math.round(w / 7.6) : 43, y = h - 1, places = [];
+export const finaleLayout = colors => (w, h, small) => {
+  const hole = Math.round(w * (small ? .7 : .68)), step = !small ? Math.round(w / 7.6) : 43, y = h - 1, places = [];
   for (let x = hole - step; x > -step * 1.5; x -= step) places.unshift({ x, y });
   places.push({ x: hole, y: h + 70, dive: colors, splash: h - 2, via: [{ x: hole - step * .72, y }, { x: hole - step * .5, y }] });
   return { places: [...places, { x: hole + 1, y: h + 90 }], pieces: [] };

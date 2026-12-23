@@ -13,16 +13,16 @@ vi.stubGlobal('document', { createElement: () => ({ getContext: () => pen }) });
 vi.stubGlobal('ImageData', class {});
 
 const guest = () => ({ guest: { foot: [0, 0], hold: null, frames: Array(8).fill({ data: new Uint8ClampedArray(4), width: 1, height: 1 }) } });
-const floor = (layout, width = 360, height = 90) => {
+const floor = (layout, width = 360, height = 90, small = false) => {
   const line = new Line({ getContext: () => pen }, { cast: [guest(), guest(), guest()], layout });
   line.palettes = ['pico8', 'pico8'];
-  line.resize(width, height, false);
+  line.resize(width, height, false, small);
   return line;
 };
 
 describe('the dancing line', () => {
-  it.each([['desktop', heroLayout, 360, 96], ['phone', heroLayout, 130, 132], ['postcards', postcardLayout, 360, 96], ['postcards on a phone', postcardLayout, 130, 136]])('changes a whole guest at the moment it lands (%s)', (_, layout, width, height) => {
-    const line = floor(layout, width, height), on = i => line.dancers(false).find(dancer => dancer.i === i).on ?? null;
+  it.each([['desktop', heroLayout, 360, 96], ['phone', heroLayout, 130, 132, true], ['postcards', postcardLayout, 360, 96], ['postcards on a phone', postcardLayout, 130, 136, true]])('changes a whole guest at the moment it lands (%s)', (_, layout, width, height, small) => {
+    const line = floor(layout, width, height, small), on = i => line.dancers(false).find(dancer => dancer.i === i).on ?? null;
     const step = line.places.findIndex((place, i) => i && place.on === 0 && line.places[i - 1].on == null) - 1;
     for (const time of [0, 2.5, 4.5, 4.99]) { line.time = time; expect(on(step)).toBeNull(); }
     for (const time of [5, 6, 7.9]) { line.time = time; expect(on(step)).toBe(0); }
@@ -46,6 +46,14 @@ describe('the dancing line', () => {
     expect(line.dancers(false).every(dancer => dancer.lift < 20)).toBe(true);
   });
 
+  it('stops with everybody on the floor and nothing in the air', () => {
+    const line = floor(heroLayout);
+    line.tick(50); line.impact(0, 'mono'); line.jump(460); line.tick(50);
+    line.calm();
+    expect([line.leap, line.shake, line.bits]).toEqual([null, 0, []]);
+    expect(line.dancers(false).every(dancer => dancer.lift === 0)).toBe(true);
+  });
+
   it('keeps time in half beats and stands in the last pose without motion', () => {
     const line = floor(heroLayout);
     line.tick(HALF_BEAT * 3);
@@ -53,8 +61,10 @@ describe('the dancing line', () => {
     expect(line.dancers(true).every(dancer => dancer.pose === 7 && dancer.lift === 0)).toBe(true);
   });
 
-  it.each([107, 120, 130, 160, 195, 240, 300, 360, 512])('puts every piece and frame inside a floor of %i art pixels', width => {
-    const layouts = [heroLayout(width, 132), framesLayout(guest())(width, 212), roomsLayout(Array(5).fill(guest()))(width, 170), postcardLayout(width, 136), finaleLayout([])(width, 100)];
+  it.each([[107, true], [120, true], [130, true], [160, true], [195, true], [299, true], [449, true], [295, false], [300, false], [360, false], [425, false], [512, false]])('puts every piece and frame inside a floor of %i art pixels (phone: %s)', (width, small) => {
+    const layouts = small
+      ? [heroLayout(width, 126, true), framesLayout(guest())(width, 212, true), roomsLayout(Array(5).fill(guest()))(width, 170, true), postcardLayout(width, 136), finaleLayout([])(width, 100, true)]
+      : [heroLayout(width, 96), framesLayout(guest())(width, 106), roomsLayout(Array(5).fill(guest()))(width, 82), postcardLayout(width, 96), finaleLayout([])(width, 105)];
     for (const { pieces, solos = [] } of layouts) {
       for (const { x, y, w, h } of pieces) { expect(w).toBeGreaterThan(20); expect(h).toBeGreaterThan(20); expect(x).toBeGreaterThanOrEqual(0); expect(y).toBeGreaterThanOrEqual(0); expect(x).toBeLessThan(width); }
       for (const { x, y, on } of solos) if (on != null) { expect(x).toBeGreaterThan(pieces[on].x); expect(x).toBeLessThan(width); expect(y).toBeLessThanOrEqual(pieces[on].y + pieces[on].h); }

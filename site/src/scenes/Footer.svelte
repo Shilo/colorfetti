@@ -21,7 +21,7 @@
     <a href={REPO}>{t('footer.source')}</a>
     <a href="{app}colorfetti-trailer.mp4">{t('footer.trailer')}</a>
     <a href="{REPO}/blob/main/docs/brand.md">{t('footer.brand')}</a>
-    <a href="./THIRD-PARTY-NOTICES.txt">{t('footer.notices')}</a>
+    <a href="{app}THIRD-PARTY-NOTICES.txt">{t('footer.notices')}</a>
   </nav>
   <p>{t('footer.art')}</p>
   <p>{#each parts as part, i (i)}{#if part.artist}<a href={part.artist.source.url}>{part.artist.source.credit}</a>{:else}{part.value}{/if}{/each}</p>

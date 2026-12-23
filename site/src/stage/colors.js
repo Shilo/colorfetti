@@ -62,7 +62,8 @@ const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
 const light = hex => { const [r, g, b] = channels(hex); return r * 2 + g * 5 + b; };
 function shade(id, floor) {
   const { colors } = paletteOf(id);
-  floor.mark = [...colors].sort((a, b) => light(a) - light(b))[0]; // the darkest color, for small marks
+  // For small marks: the darkest color, or on a dark floor of a two-color palette the other one.
+  floor.mark = [...colors].sort((a, b) => light(a) - light(b)).find(color => light(color) !== light(floor.day));
   if (colors.length === 2) return; // no third color for a shadow
   const [r, g, b] = recolor(pixel(channels(floor.day).map(v => v * .72)), colors.filter(color => color !== floor.day)).data;
   floor.shade = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
