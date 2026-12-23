@@ -141,6 +141,7 @@
   @media (max-width: 1099px) {
     .cards { grid-template-columns: repeat(3, 96px); }
     img { inline-size: 96px; block-size: 64px; }
+    .caption { font-size: 14px; padding-inline: 5px; }
   }
 
   @media (max-width: 899px) {
@@ -149,7 +150,6 @@
     fieldset { justify-self: center; }
     .cards { gap: 6px; }
     label:nth-child(2) { margin-block-start: 9px; }
-    .caption { font-size: 14px; padding-inline: 5px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
