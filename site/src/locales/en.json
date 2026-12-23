@@ -39,6 +39,60 @@
       "other": "{count} colors in this picture"
     },
     "scene": "Dancing guests cross a giant piece of confetti. On it they wear the colors of the postcard {name}.",
-    "status": "{name}. The guests now wear its colors."
+    "status": "{name}. The guests now wear its colors.",
+    "names": {
+      "market": "Night Market",
+      "oasis": "Desert Oasis",
+      "snow": "Snow at Dawn"
+    }
+  },
+  "motion": {
+    "title": "Every frame keeps the beat.",
+    "text": "Drop in an animated GIF and get an animated GIF back. The frames and their timing stay, and one palette covers them all.",
+    "scene": "A skeleton in a party hat dances on a piece of confetti. Beside it lie the {count} frames of its dance, all in the palette {name}. The frame that plays right now is marked.",
+    "gift": "Take the skeleton home",
+    "giftText": "A real GIF from Colorfetti's own GIF writer: {frames} frames, {colors}, {size} kB."
+  },
+  "onebit": {
+    "title": "Or go down to two colors.",
+    "text": "The optional 1-bit mode redraws an image with only two. Choose from {styles} styles and {pairs} color pairs, or pick your own two colors.",
+    "scene": "Five guests dance on five pieces of confetti, each in only two colors and in a different 1-bit style: {styles}.",
+    "style": {
+      "cutout": "Cutout",
+      "hatch": "Hatch",
+      "icon": "Icon",
+      "atkinson": "Atkinson",
+      "lines": "Lines"
+    }
+  },
+  "app": {
+    "title": "That was the party. This is the app.",
+    "shot": "Colorfetti on a computer: the guests lie side by side as image tiles, all in the palette {name}, with the palette and save buttons below.",
+    "phone": "Colorfetti on a phone, with one guest and the buttons within reach of your thumb.",
+    "images": "Add as many images as you like",
+    "imagesText": "Drop, paste or choose them. One palette recolors them all at once.",
+    "palettes": "Bring palettes from anywhere",
+    "palettesText": "Start with {count} presets, or import from Lospec, Aseprite, HEX, GPL and PAL files, or any image.",
+    "tune": "Tune the match",
+    "tuneText": "Limit the number of colors, clean up stray pixels or add dithering. Palettes hold up to 256 colors.",
+    "save": "Save at the original size",
+    "saveText": "PNG for images, GIF for animations, or everything in one ZIP.",
+    "device": "Keep it on your device",
+    "deviceText": "Your images are never uploaded. Saved palettes stay in your browser."
+  },
+  "finale": {
+    "title": "Your turn.",
+    "text": "Bring your pixels. The confetti is ready.",
+    "scene": "One after another, the guests take a run and dive into the orange button. Confetti splashes up."
+  },
+  "footer": {
+    "terms": "Terms & privacy",
+    "source": "Source code",
+    "trailer": "Watch the trailer",
+    "brand": "Brand assets",
+    "notices": "Third-party notices",
+    "art": "Every guest, picture and postcard on this page was drawn for it.",
+    "palettes": "Palettes: {names}.",
+    "music": "Trailer music by {name}, {license}."
   }
 }

@@ -13,16 +13,9 @@ function frame({ w, h, colors }, text) {
   return { width: w, height: h, data };
 }
 
-const guests = new Map();
-export function guest(name) {
-  if (!guests.has(name)) {
-    const drawing = drawings[name];
-    guests.set(name, { ...drawing, frames: drawing.frames.map(text => frame(drawing, text)) });
-  }
-  return guests.get(name);
-}
-
-const pictures = new Map();
-const once = (key, make) => { if (!pictures.has(key)) pictures.set(key, make()); return pictures.get(key); };
+const made = new Map();
+const once = (key, make) => { if (!made.has(key)) made.set(key, make()); return made.get(key); };
+export const drawn = drawing => ({ ...drawing, frames: drawing.frames.map(text => frame(drawing, text)) });
+export const guest = name => once(name, () => drawn(drawings[name]));
 export const harbor = small => once('harbor' + small, () => (small ? harborPicture(36, 27) : harborPicture(44, 33)));
 export const icon = small => once('icon' + small, () => musicIcon(small ? 24 : 28));

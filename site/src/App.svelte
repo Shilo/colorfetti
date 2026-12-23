@@ -2,7 +2,12 @@
   import { getLocale, t } from 'whisper-i18n/svelte';
   import logo from '../../public/brand/horizontal-light.svg';
   import logoDark from '../../public/brand/horizontal.svg';
+  import Finale from './scenes/Finale.svelte';
+  import Footer from './scenes/Footer.svelte';
+  import Frames from './scenes/Frames.svelte';
   import Hero from './scenes/Hero.svelte';
+  import OneBit from './scenes/OneBit.svelte';
+  import TheApp from './scenes/TheApp.svelte';
   import Icon from './ui/Icon.svelte';
   import LanguageSheet from './ui/LanguageSheet.svelte';
   import { lights, switchLights } from './ui/lights.svelte.js';
@@ -33,5 +38,10 @@
 </header>
 <main id="main" tabindex="-1">
   <Hero app={APP} />
+  <Frames />
+  <OneBit />
+  <TheApp />
+  <Finale app={APP} />
 </main>
+<Footer app={APP} />
 <div class="dock" class:show={past} inert={!past}><Party href={APP}>{t('nav.open')}</Party></div>

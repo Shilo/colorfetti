@@ -59,8 +59,10 @@ export function sprite(image, colors) {
 // A shadow on a piece is one of the palette's own colors too: the nearest to the darker floor.
 const pixel = rgb => ({ width: 1, height: 1, data: new Uint8ClampedArray([...rgb, 255]) });
 const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
+const light = hex => { const [r, g, b] = channels(hex); return r * 2 + g * 5 + b; };
 function shade(id, floor) {
   const { colors } = paletteOf(id);
+  floor.mark = [...colors].sort((a, b) => light(a) - light(b))[0]; // the darkest color, for small marks
   if (colors.length === 2) return; // no third color for a shadow
   const [r, g, b] = recolor(pixel(channels(floor.day).map(v => v * .72)), colors.filter(color => color !== floor.day)).data;
   floor.shade = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');

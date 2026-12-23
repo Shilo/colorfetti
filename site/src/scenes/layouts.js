@@ -17,3 +17,46 @@ export function heroLayout(w, h) {
   for (const i of [1, 0, -1]) places.push({ x: Math.round(step * (i + .5)), y: low, on: 0, face: -1 });
   return { places, pieces: [{ x: 0, y: top + 12, w: w + 2, h: h - top - 14 }] };
 }
+
+// One dancer on a tall piece, and beside it (narrow: below it) all frames of the dance on a wide one.
+export const framesLayout = member => (w, h) => {
+  const wide = w >= 300, cell = wide ? Math.min(56, Math.floor((w - 92) / 4)) : Math.floor(w / 4), tall = 48;
+  const sheet = wide ? { x: 0, y: 2, w: w - 92, h: tall * 2 + 8 } : { x: 0, y: h - tall * 2 - 10, w: w + 2, h: tall * 2 + 8 };
+  const bar = wide ? { x: sheet.w + 8, y: 2, w: w - sheet.w - 8, h: h - 4 } : { x: Math.round(w / 2) - 36, y: 0, w: 72, h: sheet.y - 2 };
+  const left = sheet.x + Math.round((sheet.w - cell * 4) / 2);
+  const solos = Array.from({ length: 8 }, (_, pose) => ({ member, pose, on: 1, x: left + cell * (pose % 4) + Math.round(cell / 2) - 2, y: sheet.y + tall * (1 + Math.floor(pose / 4)) }));
+  solos.push({ member, on: 0, x: bar.x + Math.round(bar.w / 2) - 2, y: bar.y + Math.floor((bar.h - 6) / 12) * 12 - 2 });
+  return { pieces: [bar, sheet], solos };
+};
+
+// Rooms with two colors, cut from one strip: each has its own height and width.
+export const roomsLayout = members => (w, h) => {
+  const wide = w >= 300, solos = [], pieces = [];
+  const add = (i, x, y, width, height) => {
+    pieces.push({ x, y, w: width, h: height });
+    solos.push({ member: members[i], own: true, x: x + Math.round(width / 2) - 1, y: y + Math.floor((height - 4) / 12) * 12 - 2 });
+  };
+  if (wide) {
+    const parts = [.18, .235, .17, .235, .18], drop = [0, 14, 0, 22, 8];
+    let x = 0;
+    parts.forEach((part, i) => {
+      const next = i === 4 ? w + 2 : Math.round(x + w * part);
+      add(i, x, drop[i], next - x - (i === 4 ? 0 : 2), h - drop[i] - [10, 0, 18, 0, 6][i]);
+      x = next;
+    });
+  } else {
+    const half = Math.round(w / 2), row = Math.floor(h / 3);
+    add(0, 0, 0, half - 1, row - 2); add(1, half + 1, 0, w - half + 1, row - 2);
+    add(2, 0, row, w - half - 9, row - 2); add(3, w - half - 7, row, half + 9, row - 2);
+    add(4, 0, row * 2, w + 2, row);
+  }
+  return { pieces, solos };
+};
+
+// A run along the edge of the button, then a dive into it.
+export const finaleLayout = colors => (w, h) => {
+  const hole = Math.round(w * (w >= 300 ? .68 : .7)), step = w >= 300 ? Math.round(w / 7.6) : 43, y = h - 1, places = [];
+  for (let x = hole - step; x > -step * 1.5; x -= step) places.unshift({ x, y });
+  places.push({ x: hole, y: h + 70, dive: colors, splash: h - 2, via: [{ x: hole - step * .72, y }, { x: hole - step * .5, y }] });
+  return { places: [...places, { x: hole + 1, y: h + 90 }], pieces: [] };
+};

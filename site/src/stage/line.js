@@ -16,7 +16,8 @@ export class Line {
   leap = null; // the jump that a thrown piece causes: { left, height, speed, after }
   shake = 0;
 
-  // layout(width, height) returns { places, pieces }, in art pixels.
+  // layout(width, height) returns, in art pixels: `pieces`, the `places` of the line, and `solos`,
+  // who dance on one spot ({ member, x, y, on }) or stand still as one drawing ({ ..., pose }).
   constructor(canvas, { cast, layout, start = 0 }) {
     this.canvas = canvas; this.pen = canvas.getContext('2d');
     this.cast = cast; this.layout = layout; this.palettes = []; this.bar0 = start;
@@ -26,7 +27,7 @@ export class Line {
     if (this.canvas.width !== width) this.canvas.width = width;
     if (this.canvas.height !== height) this.canvas.height = height;
     this.dark = dark;
-    Object.assign(this, this.layout(width, height));
+    Object.assign(this, { places: [], solos: [] }, this.layout(width, height));
     this.draw();
   }
 
@@ -75,7 +76,9 @@ export class Line {
   // Somebody just stepped onto a piece.
   landed() {
     this.places.forEach((place, i) => {
-      if (i && place.on != null && this.places[i - 1].on !== place.on) {
+      if (place.dive) { // straight into the confetti
+        for (let n = 0; n < 34; n++) this.bit(place.x + (n - 17) * .7, place.splash, place.dive, (n - 17) * .0042, -.11 - Math.random() * .12);
+      } else if (i && place.on != null && this.places[i - 1].on !== place.on) {
         for (let n = 0; n < 9; n++) this.bit(place.x + (n - 4) * 2, place.y, this.colorsOf(place.on), (n - 4) * .009, -.05 - Math.random() * .05);
       }
     });
@@ -84,6 +87,11 @@ export class Line {
   // Where everybody is, for this moment.
   dancers(quiet) {
     const bar = Math.floor(this.time / 8), phase = quiet ? 0 : this.time - bar * 8, list = [];
+    for (const solo of this.solos) {
+      const still = solo.pose ?? (quiet ? KICK : null), u = phase % 2;
+      const hop = still == null && phase < 6 && u < 1 ? (phase < 4 ? 4 : 7) * 4 * u * (1 - u) : 0;
+      list.push({ face: 1, i: 0, ...solo, fixed: solo.pose != null, lift: hop, pose: still ?? Math.floor(phase), lit: solo.pose == null || !quiet && Math.floor(phase) === solo.pose });
+    }
     for (let i = 0; i + 1 < this.places.length; i++) {
       const here = this.places[i], next = this.places[i + 1];
       const member = this.cast[mod(this.bar0 + bar - i, this.cast.length)];
@@ -92,7 +100,7 @@ export class Line {
       if (!quiet) {
         const hop = Math.min(3, Math.floor(phase / 2)), inHop = phase - hop * 2;
         if (hop < 3) {
-          const u = Math.min(1, inHop), a = steps[hop], b = steps[hop + 1], high = hop === 2 && next.via ? 15 : hop === 2 ? 6 : 4;
+          const u = Math.min(1, inHop), a = steps[hop], b = steps[hop + 1], high = hop < 2 ? 4 : next.dive ? 40 : next.via ? 15 : 6;
           x = a.x + (b.x - a.x) * smooth(u);
           y = a.y + (b.y - a.y) * u * u; // down is a fall, not a slide
           lift = high * 4 * u * (1 - u);
@@ -100,12 +108,15 @@ export class Line {
           if (hop === 2 && u > .5) face = next.face ?? 1;
         } else { x = next.x; y = next.y; on = next.on; face = next.face ?? 1; }
       } else pose = KICK;
-      if (this.leap) {
-        const { left, height, after } = this.leap;
-        lift = Math.max(height, left > 0 ? lift * .5 : 0);
-        pose = left > 0 ? 4 : after < 170 ? 5 : after < 330 ? 6 : KICK;
-      }
       list.push({ member, x, y, lift, pose, on, face, i });
+    }
+    if (this.leap) {
+      const { left, height, after } = this.leap;
+      for (const dancer of list) {
+        dancer.lift = Math.max(height, left > 0 ? dancer.lift * .5 : 0);
+        if (dancer.fixed) continue; // a frame of an animation stays that frame
+        dancer.pose = left > 0 ? 4 : after < 170 ? 5 : after < 330 ? 6 : KICK;
+      }
     }
     return list.sort((a, b) => a.y - b.y || b.i - a.i);
   }
@@ -122,12 +133,16 @@ export class Line {
     for (const bit of this.bits) { pen.fillStyle = bit.color; pen.fillRect(Math.round(bit.x), Math.round(bit.y), bit.w, bit.h); }
   }
 
-  floor({ x, y, lift, member }) {
+  floor({ x, y, lift, member, lit = true, fixed }) {
     const { pen } = this, at = this.pieces.findIndex(p => x >= p.x && x < p.x + p.w && y > p.y && y <= p.y + p.h);
     const piece = this.pieces[at], floor = piece && FLOORS[this.palettes[at]];
+    if (fixed && lit && piece) { // the frame that plays right now
+      pen.fillStyle = floor[this.dark ? 'foot' : 'mark'] ?? floor.foot;
+      pen.fillRect(Math.round(x) - 20, Math.round(y) + 3, 40, 2);
+    }
     const left = Math.round(x), top = Math.round(y), wide = Math.max(3, Math.round((member.wide ?? 9) - lift / 3));
     if (piece && this.dark) { // A lit panel: the tile under a foot lights up.
-      if (lift > 1 || floor.foot === floor.night) return;
+      if (fixed || lift > 1 || floor.foot === floor.night) return;
       const tx = piece.x + Math.floor((x - piece.x) / TILE) * TILE, ty = piece.y + Math.floor((y - 1 - piece.y) / TILE) * TILE;
       pen.fillStyle = floor.foot;
       pen.fillRect(tx, ty, TILE - 1, TILE - 1);

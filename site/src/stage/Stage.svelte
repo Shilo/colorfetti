@@ -7,7 +7,7 @@
   import { join, motion, still, wake } from './motion.svelte.js';
   import { lights } from '../ui/lights.svelte.js';
 
-  let { cast, layout, palettes = $bindable([]), height, label, start = 0, onland } = $props();
+  let { cast = [], layout, palettes = $bindable([]), height, label, start = 0, narrow = 3, onland } = $props();
   let box = $state(), canvas = $state();
   let width = $state(0), high = $state(0), scale = $state(4);
   let pieces = $state([]);
@@ -17,7 +17,7 @@
   // Whole device pixels for every art pixel, also at 125 % or 150 % display scaling.
   function fit() {
     if (!line || !box) return;
-    const density = devicePixelRatio || 1, target = box.clientWidth >= 1700 ? 5 : box.clientWidth >= 900 ? 4 : 3;
+    const density = devicePixelRatio || 1, target = box.clientWidth >= 1700 ? 5 : box.clientWidth >= 900 ? 4 : narrow;
     scale = Math.max(1, Math.round(target * density)) / density;
     width = Math.ceil(box.clientWidth / scale); high = Math.floor(box.clientHeight / scale);
     line.resize(width, high, lights.dark);
