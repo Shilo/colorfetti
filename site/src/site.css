@@ -205,9 +205,8 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .frames .text { padding-bottom: 20px; }
   .tags { grid-template-columns: 1fr 1fr; padding: 10px var(--gap) 0; gap: 2px 16px; } .tags li, .tags li:first-child { padding: 0; }
   .onebit .text { padding-top: 24px; }
-  .app .wide { width: 178vw; max-width: none; }
-  .more { grid-template-columns: 1fr; gap: 28px; }
-  .app .tall { width: min(66vw, 300px); margin: -22vw 0 0 auto; }
+  .more { grid-template-columns: minmax(240px, 40vw) 1fr; align-items: start; }
+  .app .tall { margin-top: clamp(16px, 4vw, 32px); box-shadow: none; }
   .app dl div { grid-template-columns: 1fr; }
   .pool { min-height: 170px; }
   footer { padding-bottom: 110px; }
@@ -215,6 +214,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .dock.show { transform: none; }
   .dock .party { width: 100%; } .dock .party span { width: 100%; justify-content: center; min-height: 48px; }
 }
+@media (max-width: 599px) { .more { grid-template-columns: 1fr; gap: 20px; } }
 @media (max-width: 339px) { .language-name { display: none; } }
 @media (forced-colors: active) {
   .piece, .piece i, .chip span { forced-color-adjust: none; }

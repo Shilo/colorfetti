@@ -18,7 +18,7 @@
   // The app is one folder up, wherever both are served.
   const APP = '../';
   let past = $state(false); // the first button has scrolled away
-  let there = $state(false); // the big button at the end is in view, or already above
+  let there = $state(false); // the big button at the end is in view, and can be used
   $effect(() => {
     getLocale();
     document.title = t('meta.title');
@@ -28,7 +28,7 @@
     const first = document.querySelector('.hero .party');
     const bar = document.querySelector('.bar').offsetHeight; // under it, the button is gone too
     const watch = new IntersectionObserver(([entry]) => { past = !entry.isIntersecting && entry.boundingClientRect.top < bar; }, { rootMargin: `-${bar}px 0px 0px` });
-    const end = new IntersectionObserver(([entry]) => { there = entry.isIntersecting || entry.boundingClientRect.top < 0; });
+    const end = new IntersectionObserver(([entry]) => { there = entry.intersectionRatio >= .35; }, { rootMargin: `-${bar}px 0px 0px`, threshold: [0, .35] });
     watch.observe(first); end.observe(document.querySelector('.pool'));
     return () => { watch.disconnect(); end.disconnect(); };
   });

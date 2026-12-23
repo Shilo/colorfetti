@@ -14,12 +14,13 @@
   let flying = $state([]); // pieces in the air
   let line;
 
-  // Whole device pixels for every art pixel, also at 125 % or 150 % display scaling.
+  // Whole device pixels for every art pixel, also at 125 % or 150 % display scaling. In between,
+  // the art gets smaller and not larger, so that a floor always has room for all its rows.
   // The steps are the ones of the style sheet, which sets the height of each floor.
   function fit() {
     if (!line || !box) return;
     const density = devicePixelRatio || 1, target = innerWidth >= 1700 ? 5 : innerWidth >= 1200 ? 4 : innerWidth >= 900 ? 3 : narrow;
-    const size = Math.max(1, Math.round(target * density)) / density, across = Math.ceil(box.clientWidth / size), down = Math.floor(box.clientHeight / size);
+    const size = Math.max(1, Math.floor(target * density + .15)) / density, across = Math.ceil(box.clientWidth / size), down = Math.floor(box.clientHeight / size);
     if (size !== scale || across !== width || down !== high) settle(); // what is in the air aimed at the old floor
     scale = size; width = across; high = down;
     line.resize(width, high, lights.dark, innerWidth < 900);

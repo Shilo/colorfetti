@@ -120,7 +120,7 @@ export class Line {
         if (hop < 3) {
           const u = Math.min(1, inHop), a = steps[hop], b = steps[hop + 1], high = hop < 2 ? 4 : next.dive ? 40 : next.on === here.on ? 8 : 15;
           x = a.x + (b.x - a.x) * smooth(u);
-          y = a.y + (b.y - a.y) * u * u; // down is a fall, not a slide
+          y = a.y + (b.y - a.y) * u ** 3; // down is a fall, not a slide
           lift = high * 4 * u * (1 - u);
           if (hop === 2 && u === 1) { on = next.on; }
           if (hop === 2 && u > .5) face = next.face ?? 1;

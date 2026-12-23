@@ -13,8 +13,8 @@ export function heroLayout(w, h, small) {
     return { places, pieces: [{ x: middle, y: h - 56, w: w - middle + 4, h: 54 }] };
   }
   const step = Math.max(46, Math.min(80, Math.round(w * .4))), top = h - 72, low = top + 58; // the feet in the middle of a tile
-  const first = Math.round(w * .17), turn = Math.max(first + step + 20, w - 26), places = [];
-  for (let i = -1; first + step * i < turn - 20; i++) places.push({ x: first + step * i, y: top });
+  const turn = w - 26, places = []; // the leap goes down, and still far enough forward that the next guest has room
+  for (let x = turn - 34; x > -step * 1.5; x -= step) places.unshift({ x, y: top });
   for (let x = turn; x > -step * 1.5; x -= step) places.push({ x, y: low, on: 0, face: -1 });
   return { places, pieces: [{ x: 0, y: top + 12, w: w + 2, h: h - top - 14 }] };
 }
