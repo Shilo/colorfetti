@@ -36,7 +36,7 @@
     document.addEventListener('visibilitychange', hidden);
     return () => { leave(); watch.disconnect(); document.removeEventListener('visibilitychange', hidden); };
   });
-  $effect(() => { lights.dark; if (line) { fit(); wake(); } });
+  $effect(() => { lights.dark; untrack(() => { if (line) { fit(); wake(); } }); });
   $effect(() => {
     const { paused, reduced } = motion;
     untrack(() => { if (line) { if (paused) { settle(); line.calm(); } line.quiet = paused && reduced; wake(); } });
