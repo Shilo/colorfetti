@@ -131,7 +131,7 @@ export class Line {
       const tx = piece.x + Math.floor((x - piece.x) / TILE) * TILE, ty = piece.y + Math.floor((y - 1 - piece.y) / TILE) * TILE;
       pen.fillStyle = floor.foot;
       pen.fillRect(tx, ty, TILE - 1, TILE - 1);
-    } else {
+    } else if (!piece || floor.shade) {
       pen.fillStyle = piece ? floor.shade : this.dark ? '#0d0e11' : '#e9e4db';
       pen.fillRect(left - wide, top - 1, wide * 2, 2); pen.fillRect(left - wide + 2, top - 2, wide * 2 - 4, 4);
     }

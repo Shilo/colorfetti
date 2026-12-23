@@ -18,7 +18,6 @@
     "text": "Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.",
     "facts": "Free. Nothing to install. Images stay on your device.",
     "scene": "A line of dancing guests: a pink flamingo, an orange crab, and two ducks that carry a painted harbor and a music icon. On the left they have their original colors. On the right they stand on a giant piece of confetti and all wear one palette: {name}.",
-    "before": "Original colors",
     "rule": "One palette. Every image wears it.",
     "by": "by {author}",
     "throw": "Throw another palette",
@@ -30,5 +29,16 @@
   "colors": {
     "one": "{count} color",
     "other": "{count} colors"
+  },
+  "postcards": {
+    "title": "Borrow the colors of a picture.",
+    "text": "Import any picture, and its colors become your palette. Or choose Auto, and Colorfetti finds a shared palette in your own images.",
+    "choose": "Choose a postcard",
+    "found": {
+      "one": "{count} color in this picture",
+      "other": "{count} colors in this picture"
+    },
+    "scene": "Dancing guests cross a giant piece of confetti. On it they wear the colors of the postcard {name}.",
+    "status": "{name}. The guests now wear its colors."
   }
 }

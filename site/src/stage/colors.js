@@ -3,23 +3,25 @@ import { FULL_PRESETS } from '../../../src/lib/palette-library.js';
 import { colorize, preparePalette, quantize } from '../../../src/lib/quantize.js';
 
 export const PALETTES = FULL_PRESETS;
-export const paletteOf = id => PALETTES.find(palette => palette.id === 'preset-' + id);
+const added = new Map(); // palettes from pictures on this page
+export const paletteOf = id => added.get(id) ?? PALETTES.find(palette => palette.id === 'preset-' + id);
 
 // How a piece of confetti looks in each palette, always in that palette's own colors.
-// day: the paper. night: the lit panel, and the tile under a foot.
+// day: the paper. night: the lit panel, and the tile under a foot. With only two colors the floor
+// takes the dark one, so that no guest disappears in it.
 export const FLOORS = {
   icecreamgb: { day: '#f9a875', night: '#eb6b6f', foot: '#fff6d3' },
-  gameboy: { day: '#9bbc0f', night: '#306230', foot: '#9bbc0f' },
+  gameboy: { day: '#9bbc0f', night: '#8bac0f', foot: '#9bbc0f' },
   pico8: { day: '#ffec27', night: '#29adff', foot: '#ffec27' },
   mulfok32: { day: '#ffc3f2', night: '#6d80fa', foot: '#aee2ff' },
   edg8: { day: '#e6da29', night: '#7b53ad', foot: '#e6da29' },
-  mono: { day: '#ffffff', night: '#ffffff', foot: '#ffffff' },
+  mono: { day: '#000000', night: '#000000', foot: '#ffffff' },
   res64: { day: '#8ff8e2', night: '#0b8a8f', foot: '#30e1b9' },
   db16: { day: '#6dc2ca', night: '#597dce', foot: '#dad45e' },
-  paper: { day: '#b8c2b9', night: '#b8c2b9', foot: '#b8c2b9' },
+  paper: { day: '#382b26', night: '#382b26', foot: '#b8c2b9' },
   edg32: { day: '#feae34', night: '#3e8948', foot: '#63c74d' },
   gray8: { day: '#dbdbdb', night: '#6d6d6d', foot: '#dbdbdb' },
-  glow: { day: '#f0f6f0', night: '#f0f6f0', foot: '#f0f6f0' },
+  glow: { day: '#222323', night: '#222323', foot: '#f0f6f0' },
 };
 // Each throw looks very different from the one before it.
 export const THROWS = Object.keys(FLOORS);
@@ -57,8 +59,17 @@ export function sprite(image, colors) {
 // A shadow on a piece is one of the palette's own colors too: the nearest to the darker floor.
 const pixel = rgb => ({ width: 1, height: 1, data: new Uint8ClampedArray([...rgb, 255]) });
 const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
-for (const [id, floor] of Object.entries(FLOORS)) {
-  const others = paletteOf(id).colors.filter(color => color !== floor.day);
-  const [r, g, b] = recolor(pixel(channels(floor.day).map(v => v * .72)), others).data;
+function shade(id, floor) {
+  const { colors } = paletteOf(id);
+  if (colors.length === 2) return; // no third color for a shadow
+  const [r, g, b] = recolor(pixel(channels(floor.day).map(v => v * .72)), colors.filter(color => color !== floor.day)).data;
   floor.shade = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+for (const [id, floor] of Object.entries(FLOORS)) shade(id, floor);
+
+// A palette that comes from a picture. `floor` is { day, night, foot }, all three from its colors.
+export function addPalette(id, name, colors, floor) {
+  added.set(id, { id, name, colors, source: {} });
+  FLOORS[id] = { ...floor };
+  shade(id, FLOORS[id]);
 }

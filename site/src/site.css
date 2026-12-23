@@ -15,7 +15,7 @@
   --floor: #fffdf9; --ink: #202020; --soft: #5d5953; --line: #d9d3c8; --sheet: #ece7dd; --lift: #ffffff;
   --orange: #f47a34; --teal: #0eaaa5; --violet: #7952c7; --pink: #e63e82; --yellow: #f4c340; --on: #111111;
   --gap: clamp(16px, 4vw, 56px); --bar: 72px;
-  --floor-wide: 372px; --floor-small: 396px;
+  --floor-wide: 384px; --floor-small: 396px;
   --face: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light; font: 400 18px/1.5 var(--face); color: var(--ink); background: var(--floor);
   -webkit-text-size-adjust: 100%; scroll-padding-top: 96px;
@@ -134,7 +134,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   a:hover { text-decoration-thickness: 2px; }
 }
 
-@media (min-width: 1700px) { :root { --floor-wide: 465px; } }
+@media (min-width: 1700px) { :root { --floor-wide: 480px; } }
 @media (max-width: 899px) {
   :root { --bar: 56px; }
   .language-word, .bar-open { display: none; }
