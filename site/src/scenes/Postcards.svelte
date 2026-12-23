@@ -80,8 +80,6 @@
 </section>
 
 <style>
-  section.postcards { padding-top: 0; }
-
   .intro {
     padding-block: 0;
     position: relative;

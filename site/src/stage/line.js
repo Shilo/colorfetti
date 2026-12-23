@@ -6,6 +6,9 @@ import { FLOORS, halo, paletteOf, sprite } from './colors.js';
 export const HALF_BEAT = 265; // ms: a relaxed 113 beats per minute
 const KICK = 7;
 export const TILE = 12;
+// The way to the next place: a small step, a small step, and a LEAP. All guests share it, so the
+// distance between two of them never changes, and only the leap crosses an edge.
+const STEPS = [.17, .36];
 const mod = (a, b) => ((a % b) + b) % b;
 const smooth = u => u * u * (3 - 2 * u);
 
@@ -110,12 +113,12 @@ export class Line {
     for (let i = 0; i + 1 < this.places.length; i++) {
       const here = this.places[i], next = this.places[i + 1];
       const member = this.cast[mod(this.bar0 + bar - i, this.cast.length)];
-      const steps = [here, ...(next.via ?? [1 / 3, 2 / 3].map(u => ({ x: here.x + (next.x - here.x) * u, y: here.y + (next.y - here.y) * u }))), next];
+      const steps = [here, ...STEPS.map(u => ({ x: here.x + (next.x - here.x) * u, y: here.y })), next];
       let x = here.x, y = here.y, lift = 0, pose = Math.floor(phase), on = here.on, face = here.face ?? 1;
       if (!quiet) {
         const hop = Math.min(3, Math.floor(phase / 2)), inHop = phase - hop * 2;
         if (hop < 3) {
-          const u = Math.min(1, inHop), a = steps[hop], b = steps[hop + 1], high = hop < 2 ? 4 : next.dive ? 40 : next.via ? 15 : 6;
+          const u = Math.min(1, inHop), a = steps[hop], b = steps[hop + 1], high = hop < 2 ? 4 : next.dive ? 40 : next.on === here.on ? 8 : 15;
           x = a.x + (b.x - a.x) * smooth(u);
           y = a.y + (b.y - a.y) * u * u; // down is a fall, not a slide
           lift = high * 4 * u * (1 - u);

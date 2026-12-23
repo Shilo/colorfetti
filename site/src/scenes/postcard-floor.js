@@ -4,20 +4,12 @@ export function postcardLayout(w, h) {
   const edge = Math.round(w * .54);
   const top = 4;
   const before = h - 21, onTile = h - 13;
-  const firstOn = edge + Math.round(step * .43);
+  const firstOn = edge + Math.round(step * .4);
   const places = [];
-  for (let x = firstOn; x > -step * 2; x -= step) {
+  for (let x = firstOn - step; x > -step * 2; x -= step) {
     places.unshift({ x, y: before, face: 1 });
   }
-  Object.assign(places.at(-1), {
-    y: onTile,
-    on: 0,
-    via: [2, 1].map(third => ({
-      x: firstOn - Math.round(step * third / 3),
-      y: before,
-    })),
-  });
-  for (let x = firstOn + step; x < w + step * 2; x += step) {
+  for (let x = firstOn; x < w + step * 2; x += step) {
     places.push({ x, y: onTile, on: 0, face: 1 });
   }
   return { places, pieces: [{ x: edge, y: top, w: w - edge + 2, h: h - top - 1 }] };

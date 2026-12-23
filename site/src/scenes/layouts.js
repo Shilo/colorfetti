@@ -1,5 +1,5 @@
-// Where the line walks, in art pixels. `small` is the page's phone layout (under 900 px). A place with `on` lies on that piece of confetti; `via` are
-// the two steps before the jump onto it.
+// Where the line walks, in art pixels. `small` is the page's phone layout (under 900 px). A place with `on` lies on that
+// piece of confetti.
 
 // From guest to guest there are at least ROOM pixels, so that a kick never touches the next one.
 const ROOM = 57;
@@ -9,16 +9,13 @@ const ROOM = 57;
 export function heroLayout(w, h, small) {
   if (!small) {
     const middle = Math.round(w / 2), half = Math.max(2, Math.floor(middle / ROOM)), step = middle / half, y = h - 22, places = [];
-    for (let i = -half - 1; i <= half; i++) places.push({ x: Math.round(middle + step * (i + .5)), y, ...(i >= 0 && { on: 0 }) });
-    places[half + 1].via = [{ x: Math.round(middle - step * .4), y }, { x: Math.round(middle - step * .28), y }];
+    for (let i = -half - 1; i <= half; i++) places.push({ x: Math.round(middle + step * (i + .4)), y, ...(i >= 0 && { on: 0 }) });
     return { places, pieces: [{ x: middle, y: h - 56, w: w - middle + 4, h: 54 }] };
   }
   const step = Math.max(46, Math.min(80, Math.round(w * .4))), top = h - 72, low = top + 58; // the feet in the middle of a tile
   const first = Math.round(w * .17), turn = Math.max(first + step + 20, w - 26), places = [];
   for (let i = -1; first + step * i < turn - 20; i++) places.push({ x: first + step * i, y: top });
-  const last = places.at(-1).x;
-  places.push({ x: turn, y: low, on: 0, face: -1, via: [{ x: last + Math.round((turn - last) * .25), y: top }, { x: last + Math.round((turn - last) * .5), y: top }] });
-  for (let x = turn - step; x > -step * 1.5; x -= step) places.push({ x, y: low, on: 0, face: -1 });
+  for (let x = turn; x > -step * 1.5; x -= step) places.push({ x, y: low, on: 0, face: -1 });
   return { places, pieces: [{ x: 0, y: top + 12, w: w + 2, h: h - top - 14 }] };
 }
 
@@ -31,10 +28,10 @@ export function rowLayout(w, h) {
 
 // The same way in the other direction.
 export const mirror = layout => (w, h, small) => {
-  const { places = [], pieces = [], ...rest } = layout(w, h, small), over = ({ x, y }) => ({ x: w - x, y });
+  const { places = [], pieces = [], ...rest } = layout(w, h, small);
   return {
     ...rest,
-    places: places.map(place => ({ ...place, x: w - place.x, face: -(place.face ?? 1), ...(place.via && { via: place.via.map(over) }) })),
+    places: places.map(place => ({ ...place, x: w - place.x, face: -(place.face ?? 1) })),
     pieces: pieces.map(piece => ({ ...piece, x: w - piece.x - piece.w })),
   };
 };
@@ -78,6 +75,6 @@ export const roomsLayout = members => (w, h, small) => {
 export const finaleLayout = colors => (w, h, small) => {
   const hole = Math.round(w * (small ? .7 : .68)), step = small ? 52 : Math.max(ROOM, Math.round(w / 6.4)), y = h - 1, places = [];
   for (let x = hole - step; x > -step * 1.5; x -= step) places.unshift({ x, y });
-  places.push({ x: hole, y: h + 70, dive: colors, splash: h - 2, via: [{ x: hole - step * .72, y }, { x: hole - step * .5, y }] });
+  places.push({ x: hole, y: h + 70, dive: colors, splash: h - 2 });
   return { places: [...places, { x: hole + 1, y: h + 90 }], pieces: [] };
 };

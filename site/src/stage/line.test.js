@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { FULL_PRESETS } from '../../../src/lib/palette-library.js';
 import { factsFile, generate, gifFile, outputFile } from '../../art/app-output.mjs';
 import postcards from '../art/postcards/palettes.js';
-import { finaleLayout, framesLayout, heroLayout, roomsLayout } from '../scenes/layouts.js';
+import { finaleLayout, framesLayout, heroLayout, roomsLayout, rowLayout } from '../scenes/layouts.js';
 import { postcardLayout } from '../scenes/postcard-floor.js';
 import { FLOORS, THROWS, paletteOf } from './colors.js';
 import { HALF_BEAT, Line } from './line.js';
@@ -28,6 +28,15 @@ describe('the dancing line', () => {
     for (const time of [5, 6, 7.9]) { line.time = time; expect(on(step)).toBe(0); }
     line.time = 8; // the next bar: the same guest, one place further
     expect(on(step + 1)).toBe(0);
+  });
+
+  it.each([['desktop', heroLayout, 300], ['desktop', heroLayout, 360], ['desktop', heroLayout, 512], ['row', rowLayout, 360], ['row on a phone', rowLayout, 130], ['postcards', postcardLayout, 360], ['postcards on a phone', postcardLayout, 107], ['finale', finaleLayout([]), 360]])('keeps the guests apart through the whole bar (%s)', (_, layout, width) => {
+    const line = floor(layout, width);
+    for (let time = 0; time < 8; time += .05) {
+      line.time = time;
+      const x = line.dancers(false).sort((a, b) => a.i - b.i).map(dancer => dancer.x);
+      for (let i = 1; i < x.length - (line.places.at(-2).dive ? 1 : 0); i++) expect(x[i] - x[i - 1]).toBeGreaterThan(53);
+    }
   });
 
   it('lands on a thrown piece again and again, also while the last one is still landing', () => {
