@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { castFile, generateCast } from '../../art/build.mjs';
 import { FULL_PRESETS } from '../../../src/lib/palette-library.js';
 import { colorize, preparePalette, quantize } from '../../../src/lib/quantize.js';
+import { postcardLayout } from '../scenes/postcard-floor.js';
 import cast from './cast.js';
 import { harborPicture, musicIcon } from './pictures.js';
+
+const carriers = ['duck', 'octopus', 'crabWaiter'];
 
 describe('showcase art', () => {
   it('ships the same cast the drawing rigs generate', () => {
     expect(readFileSync(castFile, 'utf8').replaceAll('\r\n', '\n')).toBe(generateCast());
-    expect(Object.keys(cast)).toEqual(['flamingo', 'crab', 'octopus', 'boombox', 'duck', 'skeleton']);
+    expect(Object.keys(cast)).toEqual(['flamingo', 'crab', 'octopus', 'boombox', 'duck', 'skeleton', 'crabWaiter']);
   });
 
   it.each(Object.entries(cast))('%s has eight different poses aligned to one floor point', (name, guest) => {
@@ -33,13 +36,38 @@ describe('showcase art', () => {
       expect(lastRow).toBeGreaterThanOrEqual(foot[1] - 5);
       expect(lastRow).toBeLessThanOrEqual(foot[1] + 1);
       expect(lastRow).toBeLessThan(h - 1);
-      if (name === 'duck') {
+      if (carriers.includes(name)) {
         expect(inBounds(hold[pose])).toBe(true);
         expect(hold[pose][1]).toBeLessThan(foot[1]);
       }
     }
-    if (name === 'duck') expect(hold).toHaveLength(8);
+    if (carriers.includes(name)) expect(hold).toHaveLength(8);
     else expect(hold).toBeNull();
+  });
+
+  it('touches the carried art with the head or both raised claws', () => {
+    for (const name of ['octopus', 'crabWaiter']) {
+      const { w, frames, hold } = cast[name];
+      for (const [i, frame] of frames.entries()) {
+        const pixels = Buffer.from(frame, 'base64');
+        const [hx, hy] = hold[i];
+        const hasGrip = x => [-1, 0, 1].some(dx =>
+          [0, 1, 2].some(dy => pixels[(hy + dy) * w + x + dx] > 0));
+        if (name === 'octopus') expect(hasGrip(hx)).toBe(true);
+        else for (const side of [-1, 1]) expect(hasGrip(hx + side * 11)).toBe(true);
+      }
+    }
+  });
+
+  it.each([107, 130, 360, 512])('places a full original and recolored guest on a %i pixel postcard stage', width => {
+    const { places, pieces } = postcardLayout(width, 96);
+    const landing = places.findIndex(place => place.on === 0);
+    const before = places[landing - 1], after = places[landing];
+    expect(before.x).toBeGreaterThanOrEqual(20);
+    expect(before.x).toBeLessThan(pieces[0].x);
+    expect(after.x).toBeLessThanOrEqual(width - 22);
+    expect(after.x).toBeGreaterThan(pieces[0].x);
+    expect(places.every((place, i) => place.face === 1 && (!i || place.x - places[i - 1].x >= 56))).toBe(true);
   });
 
   it.each(['mono', 'glow', 'paper'])('keeps the music note readable in the %s palette', id => {

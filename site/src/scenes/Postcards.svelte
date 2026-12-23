@@ -20,8 +20,7 @@
   let announced = $state('');
   const narrow = $derived(viewport < 900);
   const cast = $derived([
-    { guest: guest('octopus'), wide: 12 },
-    { guest: guest('duck'), carry: harbor(narrow), wide: 8 },
+    { guest: guest('octopus'), carry: harbor(narrow), wide: 12 },
     { guest: guest('skeleton'), wide: 7 },
     { guest: guest('boombox'), wide: 11 },
   ]);
@@ -76,12 +75,15 @@
   </div>
   <Stage bind:this={stage} {cast} layout={postcardLayout} bind:palettes={floor}
     label={t('postcards.scene', { name: names[visible] })} start={3}
-    height={narrow ? '408px' : 'var(--floor-wide)'} onland={landed} />
+    height={narrow ? '288px' : 'var(--floor-wide)'} onland={landed} />
   <p class="hidden" role="status">{announced ? t('postcards.status', { name: names[announced] }) : ''}</p>
 </section>
 
 <style>
+  section.postcards { padding-top: 0; }
+
   .intro {
+    padding-block: 0;
     position: relative;
     z-index: 1;
     display: grid;
@@ -144,7 +146,7 @@
   }
 
   @media (max-width: 899px) {
-    .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-inline: 8px; }
+    .intro {grid-template-columns: minmax(0, 1fr); gap: 24px; padding-inline: 8px; }
     .copy { padding-inline: max(0px, calc(var(--gap) - 8px)); }
     fieldset { justify-self: center; }
     .cards { gap: 6px; }

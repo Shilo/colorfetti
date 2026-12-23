@@ -12,6 +12,8 @@ const poses = [
   [16,13, 5,11, 11,34, 43,28, 43,10],
 ];
 
+const headHeight = frame => frame === 5 ? 7.4 : frame === 4 ? 11.3 : 9.6;
+
 export default () => drawGuest(50,39,[22,36],poses,(paint,p,frame) => {
   const [x,y,...ends] = p;
   for (const i of [0,3,1,2]) {
@@ -29,11 +31,11 @@ export default () => drawGuest(50,39,[22,36],poses,(paint,p,frame) => {
     }
   }
   const wide = frame === 5 ? 12.3 : frame === 1 || frame === 3 ? 11.3 : 10;
-  const high = frame === 5 ? 7.4 : frame === 4 ? 11.3 : 9.6;
+  const high = headHeight(frame);
   paint(ellipse(x,y,wide,high),lamp(x,y,wide,high,purple),(px,py) => py < y-5 && px < x ? '#513978' : '#2b1f33');
   paint(ellipse(x-4,y-5,2.4,1), '#dba7ee',null);
   eye(paint,x+1,y-1);
   eye(paint,x+7,y-2,{ small:true });
   paint(tube([[x+3,y+3],[x+5,y+4],[x+7,y+2]],.65),'#442760',null);
   paint(ellipse(x-2,y+3,1.8,.75),'#ee84bb',null);
-});
+}, poses.map(([x,y], frame) => [x, Math.max(1, y - Math.floor(headHeight(frame)) - 1)]));

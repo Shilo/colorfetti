@@ -146,9 +146,9 @@ const snow = postcard('#647ab0', ({ box, poly, oval, line }) => {
 });
 
 const cards = [
-  ['market',market,{ day:'#a0ead3', night:'#675691', foot:'#ffb784' }],
-  ['oasis',oasis,{ day:'#d4eeee', night:'#4b9c9a', foot:'#8be2bf' }],
-  ['snow',snow,{ day:'#c4a0bb', night:'#697fa6', foot:'#ffc987' }],
+  ['market',market,{ day:'#a0ead3', night:'#52c5ba', foot:'#ffe2ad' }],
+  ['oasis',oasis,{ day:'#a8e1e6', night:'#f9c583', foot:'#fff5c7' }],
+  ['snow',snow,{ day:'#c4a0bb', night:'#aac2d7', foot:'#ffc987' }],
 ];
 
 mkdirSync(output,{ recursive:true });

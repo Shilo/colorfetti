@@ -28,8 +28,8 @@ export default [
     ],
     "floor": {
       "day": "#a0ead3",
-      "night": "#675691",
-      "foot": "#ffb784"
+      "night": "#52c5ba",
+      "foot": "#ffe2ad"
     }
   },
   {
@@ -56,9 +56,9 @@ export default [
       "#f9c583"
     ],
     "floor": {
-      "day": "#d4eeee",
-      "night": "#4b9c9a",
-      "foot": "#8be2bf"
+      "day": "#a8e1e6",
+      "night": "#f9c583",
+      "foot": "#fff5c7"
     }
   },
   {
@@ -88,7 +88,7 @@ export default [
     ],
     "floor": {
       "day": "#c4a0bb",
-      "night": "#697fa6",
+      "night": "#aac2d7",
       "foot": "#ffc987"
     }
   }

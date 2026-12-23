@@ -1,22 +1,24 @@
-// The line enters from the right, steps onto one tall piece and exits to the left.
+// The line crosses from the neutral floor onto a single bar beneath the cards.
 export function postcardLayout(w, h) {
-  const narrow = h > 112;
-  const left = Math.round(w * (narrow ? .06 : .26));
-  const right = Math.round(w * (narrow ? .62 : .53));
-  const top = narrow ? 39 : 7;
-  const step = narrow ? Math.max(30, Math.round(w * .33)) : Math.round(w / 8);
-  const entryY = narrow ? h - 41 : h - 20;
-  const tileY = h - 15;
-  const across = right - Math.round(step * .38);
-  const start = right + Math.round(step * .68);
+  const step = Math.max(56, Math.round(w / 7));
+  const edge = Math.round(w * .54);
+  const top = 4;
+  const before = h - 21, onTile = h - 13;
+  const firstOn = edge + Math.round(step * .43);
   const places = [];
-  for (let x = start + step * 4; x >= start; x -= step) places.push({ x, y: entryY, face: -1 });
-  places.push({
-    x: across, y: tileY, face: -1, on: 0,
-    via: [{ x: start - Math.round(step * .3), y: entryY }, { x: right + 3, y: entryY }],
-  });
-  for (let x = across - step; x > -step * 2; x -= step) {
-    places.push({ x, y: tileY, face: -1, ...(x >= left ? { on: 0 } : {}) });
+  for (let x = firstOn; x > -step * 2; x -= step) {
+    places.unshift({ x, y: before, face: 1 });
   }
-  return { places, pieces: [{ x: left, y: top, w: right - left, h: h - top - 3 }] };
+  Object.assign(places.at(-1), {
+    y: onTile,
+    on: 0,
+    via: [2, 1].map(third => ({
+      x: firstOn - Math.round(step * third / 3),
+      y: before,
+    })),
+  });
+  for (let x = firstOn + step; x < w + step * 2; x += step) {
+    places.push({ x, y: onTile, on: 0, face: 1 });
+  }
+  return { places, pieces: [{ x: edge, y: top, w: w - edge + 2, h: h - top - 1 }] };
 }
