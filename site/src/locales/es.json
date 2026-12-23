@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "title": "Colorfetti: Invita a tus píxeles a una fiesta de paletas",
+    "description": "Invita a tus píxeles a una fiesta de paletas. Recolorea imágenes, sprites y GIF animados con los colores de tus imágenes, una paleta predefinida o una propia. Todo desde el navegador."
+  },
+  "nav": {
+    "skip": "Ir al contenido",
+    "home": "Colorfetti, inicio de la página",
+    "open": "Abrir Colorfetti",
+    "language": "Idioma",
+    "automatic": "Automático",
+    "languageFailed": "No se pudo cargar el idioma. Inténtalo de nuevo.",
+    "lightsOff": "Apagar las luces",
+    "lightsOn": "Encender las luces"
+  },
+  "hero": {
+    "title": "Invita a tus píxeles a una fiesta de paletas.",
+    "text": "Recolorea imágenes, sprites y GIF animados con los colores de tus imágenes, una paleta predefinida o una propia. Todo desde el navegador.",
+    "facts": "Gratis y sin instalar nada. Las imágenes se quedan en tu dispositivo.",
+    "scene": "Los invitados de píxeles llegan bailando con sus colores originales. Llevan un dibujo de un puerto y un icono de música. Al caer sobre un confeti gigante, adoptan la misma paleta: {name}.",
+    "rule": "Una paleta para todas tus imágenes.",
+    "by": "de {author}",
+    "throw": "Lanzar otra paleta",
+    "palettes": "Elige una paleta",
+    "status": "{name}, {colors}. Todas las imágenes de la pista cambiaron de color.",
+    "pause": "Pausar el baile",
+    "play": "Empezar a bailar"
+  },
+  "colors": {
+    "one": "{count} color",
+    "other": "{count} colores"
+  },
+  "postcards": {
+    "title": "Toma prestados los colores.",
+    "text": "Importa los colores de una imagen. También puedes elegir Auto para que Colorfetti cree una paleta común con tus imágenes.",
+    "choose": "Elige una postal",
+    "found": {
+      "one": "{count} color en esta imagen",
+      "other": "{count} colores en esta imagen"
+    },
+    "scene": "Los invitados cruzan bailando un confeti gigante. Al pisarlo, adoptan los colores de la postal «{name}».",
+    "status": "{name}. Los invitados ya llevan sus colores.",
+    "names": {
+      "market": "Mercado nocturno",
+      "oasis": "Oasis del desierto",
+      "snow": "Nieve al amanecer"
+    }
+  },
+  "motion": {
+    "title": "Cada fotograma sigue el ritmo.",
+    "text": "Añade un GIF animado y aplica la misma paleta a todos los fotogramas. Obtendrás un GIF animado que se reproduce a la misma velocidad.",
+    "scene": "Un esqueleto con gorro de fiesta baila sobre un confeti. A su lado están los {count} fotogramas del baile con la paleta «{name}». El fotograma que se ve en ese momento está marcado.",
+    "gift": "Llévate el esqueleto a casa",
+    "giftText": "Descarga un GIF creado con el propio exportador de Colorfetti: {frames} fotogramas, {colors}, {size} kB."
+  },
+  "onebit": {
+    "title": "O quédate con dos colores.",
+    "text": "El modo opcional de 1 bit rehace tus imágenes con solo dos colores. Hay {styles} estilos y {pairs} pares de colores. También puedes elegir tus propios colores o hacer uno transparente.",
+    "scene": "Cinco invitados bailan sobre cinco piezas de confeti. Cada uno lleva solo dos colores y luce un estilo de 1 bit distinto: {styles}.",
+    "style": {
+      "cutout": "Recorte",
+      "hatch": "Rayado",
+      "icon": "Icono",
+      "atkinson": "Atkinson",
+      "lines": "Líneas"
+    }
+  },
+  "app": {
+    "title": "De la fiesta a la app.",
+    "shot": "Colorfetti en una computadora. Los invitados aparecen uno al lado de otro con la paleta «{name}». Debajo están los botones de paleta y de guardar.",
+    "phone": "Colorfetti en un teléfono, con los botones al alcance del pulgar.",
+    "images": "Recolorea varias imágenes a la vez",
+    "imagesText": "Arrástralas, pégalas o selecciónalas. Una sola paleta las recolorea todas.",
+    "palettes": "Elige o importa una paleta",
+    "palettesText": "Elige entre {count} paletas predefinidas, extrae colores de una imagen, pega un enlace de Lospec o importa un archivo de Aseprite, HEX, TXT, GPL o PAL.",
+    "tune": "Ajusta la coincidencia de colores",
+    "tuneText": "Limita la cantidad de colores, limpia los píxeles sueltos o añade tramado. Cada paleta admite hasta 256 colores.",
+    "save": "Guarda en el tamaño original",
+    "saveText": "Guarda imágenes en PNG y animaciones en GIF. Si guardas varias a la vez, van en un solo ZIP.",
+    "device": "Todo queda en tu dispositivo",
+    "deviceText": "Tus imágenes no se suben a ningún servidor. Las paletas guardadas se quedan en tu navegador."
+  },
+  "finale": {
+    "title": "Ahora te toca a ti.",
+    "text": "Trae tus píxeles. El confeti ya está listo.",
+    "scene": "Los invitados toman impulso y se lanzan uno a uno al botón naranja. El confeti sale disparado."
+  },
+  "footer": {
+    "terms": "Términos y privacidad",
+    "source": "Código fuente",
+    "trailer": "Ver el tráiler",
+    "brand": "Recursos de marca",
+    "notices": "Avisos de terceros",
+    "art": "Dibujamos todos los invitados, imágenes y postales para esta página.",
+    "palettes": "Paletas: {names}.",
+    "music": "Música del tráiler: {name}. Licencia: {license}."
+  }
+}

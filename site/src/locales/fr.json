@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "title": "Colorfetti : Offrez une fête des couleurs à vos pixels",
+    "description": "Offrez une fête des couleurs à vos pixels. Recolorez vos images, sprites et GIF animés avec les couleurs d’une image, une palette prédéfinie ou la vôtre. Tout se passe dans votre navigateur."
+  },
+  "nav": {
+    "skip": "Aller au contenu",
+    "home": "Colorfetti, haut de page",
+    "open": "Ouvrir Colorfetti",
+    "language": "Langue",
+    "automatic": "Automatique",
+    "languageFailed": "Impossible de charger cette langue. Réessayez.",
+    "lightsOff": "Éteindre les lumières",
+    "lightsOn": "Allumer les lumières"
+  },
+  "hero": {
+    "title": "Offrez une fête des couleurs à vos pixels.",
+    "text": "Recolorez vos images, sprites et GIF animés avec les couleurs d’une image, une palette prédéfinie ou la vôtre. Tout se passe dans votre navigateur.",
+    "facts": "Gratuit, sans installation. Vos images restent sur votre appareil.",
+    "scene": "Les invités en pixels arrivent en dansant, chacun avec ses couleurs. Ils portent une illustration de port et une icône de musique. En retombant sur un confetti géant, ils prennent tous les couleurs de la palette {name}.",
+    "rule": "Une palette pour toutes vos images.",
+    "by": "par {author}",
+    "throw": "Lancer une autre palette",
+    "palettes": "Choisir une palette",
+    "status": "{name}, {colors}. Toutes les images sur la piste ont changé de couleur.",
+    "pause": "Mettre la danse en pause",
+    "play": "Lancer la danse"
+  },
+  "colors": {
+    "one": "{count} couleur",
+    "other": "{count} couleurs"
+  },
+  "postcards": {
+    "title": "Empruntez les couleurs d’une image.",
+    "text": "Importez les couleurs d’une image. Ou choisissez Auto pour que Colorfetti crée une palette commune à partir de vos images.",
+    "choose": "Choisir une carte postale",
+    "found": {
+      "one": "{count} couleur dans cette image",
+      "other": "{count} couleurs dans cette image"
+    },
+    "scene": "Les invités traversent un confetti géant en dansant. En y posant le pied, ils prennent les couleurs de la carte postale « {name} ».",
+    "status": "{name}. Les invités ont pris les couleurs de la carte.",
+    "names": {
+      "market": "Marché de nuit",
+      "oasis": "Oasis du désert",
+      "snow": "Neige à l’aube"
+    }
+  },
+  "motion": {
+    "title": "Chaque image garde le rythme.",
+    "text": "Ajoutez un GIF animé. Une seule palette recolore chaque image de l’animation. Le GIF obtenu se lit à la même vitesse.",
+    "scene": "Un squelette coiffé d’un chapeau de fête danse sur un confetti. À côté, les {count} images de la danse portent les couleurs de la palette {name}. L’image affichée à cet instant est indiquée.",
+    "gift": "Emporter le squelette",
+    "giftText": "Téléchargez un GIF créé par Colorfetti avec son propre encodeur : {frames} images, {colors}, {size} ko."
+  },
+  "onebit": {
+    "title": "Ou passez à deux couleurs.",
+    "text": "En mode 1 bit, vos images sont redessinées en deux couleurs. Vous avez le choix entre {styles} styles et {pairs} paires de couleurs. Vous pouvez aussi choisir vos deux couleurs ou en rendre une transparente.",
+    "scene": "Cinq invités dansent sur cinq confettis. Chacun porte deux couleurs et montre un style 1 bit différent : {styles}.",
+    "style": {
+      "cutout": "Découpe",
+      "hatch": "Hachures",
+      "icon": "Icône",
+      "atkinson": "Atkinson",
+      "lines": "Lignes"
+    }
+  },
+  "app": {
+    "title": "De la fête à l’appli.",
+    "shot": "Colorfetti sur ordinateur. Les invités sont côte à côte, tous dans les couleurs de la palette {name}. Les boutons de palette et d’enregistrement sont en dessous.",
+    "phone": "Colorfetti sur téléphone, avec les boutons à portée de pouce.",
+    "images": "Recolorez plusieurs images à la fois",
+    "imagesText": "Glissez, collez ou sélectionnez vos images. Une seule palette les recolore toutes.",
+    "palettes": "Choisissez ou importez une palette",
+    "palettesText": "Choisissez parmi {count} palettes prédéfinies, prélevez les couleurs d’une image, collez un lien Lospec ou importez un fichier Aseprite, HEX, TXT, GPL ou PAL.",
+    "tune": "Ajustez les couleurs",
+    "tuneText": "Limitez le nombre de couleurs, nettoyez les pixels isolés ou ajoutez du tramage. Une palette peut contenir jusqu’à 256 couleurs.",
+    "save": "Gardez la taille d’origine",
+    "saveText": "Enregistrez les images en PNG et les animations en GIF. Regroupez plusieurs résultats dans un seul ZIP.",
+    "device": "Tout reste sur votre appareil",
+    "deviceText": "Vos images ne sont jamais envoyées à un serveur. Les palettes enregistrées restent dans votre navigateur."
+  },
+  "finale": {
+    "title": "À vous de jouer.",
+    "text": "Venez avec vos pixels. Les confettis sont prêts.",
+    "scene": "Les invités prennent leur élan et plongent un par un dans le bouton orange. Des confettis jaillissent."
+  },
+  "footer": {
+    "terms": "Conditions et confidentialité",
+    "source": "Code source",
+    "trailer": "Voir la bande-annonce",
+    "brand": "Ressources de marque",
+    "notices": "Mentions de tiers",
+    "art": "Tous les invités, images et cartes postales ont été dessinés pour cette page.",
+    "palettes": "Palettes : {names}.",
+    "music": "Musique de la bande-annonce : {name}. Licence : {license}."
+  }
+}

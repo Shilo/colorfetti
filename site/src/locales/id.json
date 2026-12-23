@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "title": "Colorfetti: Ajak piksel Anda berpesta palet",
+    "description": "Ajak piksel Anda berpesta palet. Warnai ulang gambar, sprite, dan GIF animasi langsung di browser. Ambil warna dari karya Anda, pilih palet bawaan, atau gunakan palet sendiri."
+  },
+  "nav": {
+    "skip": "Langsung ke konten",
+    "home": "Colorfetti, bagian atas halaman",
+    "open": "Buka Colorfetti",
+    "language": "Bahasa",
+    "automatic": "Otomatis",
+    "languageFailed": "Bahasa ini gagal dimuat. Coba lagi.",
+    "lightsOff": "Matikan lampu",
+    "lightsOn": "Nyalakan lampu"
+  },
+  "hero": {
+    "title": "Ajak piksel Anda berpesta palet.",
+    "text": "Warnai ulang gambar, sprite, dan GIF animasi langsung di browser. Ambil warna dari karya Anda, pilih palet bawaan, atau gunakan palet sendiri.",
+    "facts": "Gratis, tanpa perlu memasang aplikasi. Gambar tetap di perangkat Anda.",
+    "scene": "Para tamu piksel datang menari dengan warna asli masing-masing. Mereka membawa lukisan pelabuhan dan ikon musik. Saat mendarat di atas konfeti raksasa, semuanya memakai palet yang sama: {name}.",
+    "rule": "Satu palet untuk semua gambar Anda.",
+    "by": "karya {author}",
+    "throw": "Lempar palet lain",
+    "palettes": "Pilih palet",
+    "status": "{name}, {colors}. Semua gambar di lantai dansa berubah warna.",
+    "pause": "Jeda tarian",
+    "play": "Mulai menari"
+  },
+  "colors": {
+    "other": "{count} warna"
+  },
+  "postcards": {
+    "title": "Pinjam warna dari gambar.",
+    "text": "Impor warna dari sebuah gambar. Atau pilih Otomatis agar Colorfetti menyusun satu palet dari semua gambar Anda.",
+    "choose": "Pilih kartu pos",
+    "found": {
+      "other": "{count} warna pada gambar ini"
+    },
+    "scene": "Para tamu menari melintasi sepotong konfeti raksasa. Saat menginjaknya, mereka memakai warna dari kartu pos “{name}”.",
+    "status": "{name}. Para tamu kini memakai warna kartu pos itu.",
+    "names": {
+      "market": "Pasar malam",
+      "oasis": "Oasis di gurun",
+      "snow": "Salju saat fajar"
+    }
+  },
+  "motion": {
+    "title": "Tiap bingkai tetap seirama.",
+    "text": "Tambahkan GIF animasi. Satu palet akan mewarnai ulang tiap bingkai. GIF hasilnya tetap bergerak dengan kecepatan yang sama.",
+    "scene": "Sesosok kerangka bertopi pesta menari di atas konfeti. Di sebelahnya ada {count} bingkai tarian yang memakai palet {name}. Bingkai yang sedang tampil diberi tanda.",
+    "gift": "Bawa pulang si kerangka",
+    "giftText": "Unduh GIF yang dibuat langsung dengan alat ekspor Colorfetti: {frames} bingkai, {colors}, {size} kB."
+  },
+  "onebit": {
+    "title": "Atau cukup pakai dua warna.",
+    "text": "Dengan mode 1-bit, Anda bisa menggambar ulang gambar dengan dua warna saja. Pilih dari {styles} gaya dan {pairs} pasang warna, pilih warna sendiri, atau buat salah satunya transparan.",
+    "scene": "Lima tamu menari di atas lima potong konfeti. Masing-masing memakai dua warna dan gaya 1-bit yang berbeda: {styles}.",
+    "style": {
+      "cutout": "Guntingan",
+      "hatch": "Arsir",
+      "icon": "Ikon",
+      "atkinson": "Atkinson",
+      "lines": "Garis"
+    }
+  },
+  "app": {
+    "title": "Dari pesta ke aplikasi.",
+    "shot": "Colorfetti di komputer. Para tamu tampil berjajar dan memakai palet {name}. Tombol palet dan simpan ada di bawah.",
+    "phone": "Colorfetti di ponsel, dengan tombol yang mudah dijangkau ibu jari.",
+    "images": "Warnai ulang banyak gambar sekaligus",
+    "imagesText": "Seret dan lepaskan, tempel, atau pilih gambar. Satu palet mewarnai ulang semuanya.",
+    "palettes": "Pilih atau impor palet",
+    "palettesText": "Pilih dari {count} palet bawaan, ambil warna dari gambar, tempel tautan Lospec, atau impor file Aseprite, HEX, TXT, GPL, atau PAL.",
+    "tune": "Atur pencocokan warna",
+    "tuneText": "Batasi jumlah warna, bersihkan piksel yang terpisah, atau tambahkan dithering. Satu palet dapat memuat hingga 256 warna.",
+    "save": "Simpan dalam ukuran asli",
+    "saveText": "Simpan gambar sebagai PNG dan animasi sebagai GIF. Gabungkan beberapa hasil dalam satu ZIP.",
+    "device": "Semua tetap di perangkat Anda",
+    "deviceText": "Gambar Anda tidak pernah diunggah. Palet yang disimpan tetap ada di browser Anda."
+  },
+  "finale": {
+    "title": "Giliran Anda.",
+    "text": "Bawa piksel Anda. Konfeti sudah siap.",
+    "scene": "Para tamu berlari lalu melompat masuk ke tombol jingga satu per satu. Konfeti berhamburan."
+  },
+  "footer": {
+    "terms": "Ketentuan & privasi",
+    "source": "Kode sumber",
+    "trailer": "Tonton trailer",
+    "brand": "Aset merek",
+    "notices": "Pemberitahuan pihak ketiga",
+    "art": "Semua tamu, gambar, dan kartu pos digambar khusus untuk halaman ini.",
+    "palettes": "Palet: {names}.",
+    "music": "Musik trailer: {name}. Lisensi: {license}."
+  }
+}

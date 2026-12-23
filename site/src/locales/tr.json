@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "title": "Colorfetti: Piksellerinize palet partisi yapın",
+    "description": "Piksellerinize palet partisi yapın. Görsellerinizi, sprite’larınızı ve hareketli GIF’lerinizi yeniden renklendirin. Görsellerinizden renk alın, hazır bir palet seçin ya da kendi paletinizi kullanın. Hepsi tarayıcınızda."
+  },
+  "nav": {
+    "skip": "İçeriğe geçin",
+    "home": "Colorfetti, sayfa başı",
+    "open": "Colorfetti’yi açın",
+    "language": "Dil",
+    "automatic": "Otomatik",
+    "languageFailed": "Dil yüklenemedi. Lütfen yeniden deneyin.",
+    "lightsOff": "Işıkları kapatın",
+    "lightsOn": "Işıkları açın"
+  },
+  "hero": {
+    "title": "Piksellerinize palet partisi yapın.",
+    "text": "Görsellerinizi, sprite’larınızı ve hareketli GIF’lerinizi yeniden renklendirin. Görsellerinizden renk alın, hazır bir palet seçin ya da kendi paletinizi kullanın. Hepsi tarayıcınızda.",
+    "facts": "Ücretsiz, kurulum gerekmez. Görselleriniz cihazınızda kalır.",
+    "scene": "Piksel konuklar kendi renkleriyle dans ederek geliyor. Bir liman resmi ve bir müzik simgesi taşıyorlar. Dev bir konfeti parçasına ayak basınca hepsi aynı paletin renklerine bürünüyor: {name}.",
+    "rule": "Tüm görselleriniz için tek palet.",
+    "by": "Tasarım: {author}",
+    "throw": "Bir palet daha atın",
+    "palettes": "Bir palet seçin",
+    "status": "{name}, {colors}. Pistteki tüm görsellerin renkleri değişti.",
+    "pause": "Dansı duraklatın",
+    "play": "Dansı başlatın"
+  },
+  "colors": {
+    "one": "{count} renk",
+    "other": "{count} renk"
+  },
+  "postcards": {
+    "title": "Bir resimden renk alın.",
+    "text": "Bir resmin renklerini içe aktarın. İsterseniz Otomatik seçeneğini kullanın, Colorfetti görsellerinizden ortak bir palet oluştursun.",
+    "choose": "Bir kartpostal seçin",
+    "found": {
+      "one": "Bu resimde {count} renk var",
+      "other": "Bu resimde {count} renk var"
+    },
+    "scene": "Konuklar dans ederek dev bir konfeti parçasının üzerinden geçiyor. Üzerine basınca kartpostalın renklerine bürünüyorlar. Kartpostal: {name}.",
+    "status": "{name}. Konuklar artık kartpostalın renklerini taşıyor.",
+    "names": {
+      "market": "Gece pazarı",
+      "oasis": "Çölde vaha",
+      "snow": "Şafakta kar"
+    }
+  },
+  "motion": {
+    "title": "Her kare ritme uyar.",
+    "text": "Hareketli bir GIF ekleyin ve tek bir paletle tüm kareleri yeniden renklendirin. Yeni GIF aynı hızda oynar.",
+    "scene": "Parti şapkası takan bir iskelet konfeti parçasının üzerinde dans ediyor. Yanında dansın {count} karesi var. Karelerde kullanılan palet: {name}. O anda oynatılan kare işaretli.",
+    "gift": "İskeleti eve götürün",
+    "giftText": "Colorfetti’nin kendi GIF kodlayıcısıyla oluşturulan GIF’i indirin: {frames} kare, {colors}, {size} kB."
+  },
+  "onebit": {
+    "title": "İsterseniz iki renge inin.",
+    "text": "İsteğe bağlı 1 bit modu görsellerinizi iki renkle yeniden çizer. {styles} stil ve {pairs} renk çifti arasından seçim yapın. Kendi renklerinizi de seçebilir veya bir rengi saydam yapabilirsiniz.",
+    "scene": "Beş konuk, beş konfeti parçası üzerinde dans ediyor. Her biri iki renkle ve farklı bir 1 bit stiliyle çizilmiş: {styles}.",
+    "style": {
+      "cutout": "Dekupe",
+      "hatch": "Tarama",
+      "icon": "Simge",
+      "atkinson": "Atkinson",
+      "lines": "Çizgiler"
+    }
+  },
+  "app": {
+    "title": "Partiden uygulamaya.",
+    "shot": "Bilgisayarda Colorfetti. Konuklar yan yana duruyor. Hepsinde kullanılan palet: {name}. Altta palet ve kaydetme düğmeleri var.",
+    "phone": "Telefonda Colorfetti. Düğmelere başparmağınızla rahatça ulaşabilirsiniz.",
+    "images": "Görselleri toplu renklendirin",
+    "imagesText": "Görselleri sürükleyip bırakın, yapıştırın ya da seçin. Tek bir palet hepsini yeniden renklendirir.",
+    "palettes": "Palet seçin veya içe aktarın",
+    "palettesText": "{count} hazır paletten birini seçin, bir görselden renk alın, Lospec bağlantısı yapıştırın ya da Aseprite, HEX, TXT, GPL veya PAL dosyası içe aktarın.",
+    "tune": "Renk eşleştirmesini ayarlayın",
+    "tuneText": "Renk sayısını sınırlayın, tek başına kalan pikselleri temizleyin veya titreklik ekleyin. Bir palet en fazla 256 renk içerebilir.",
+    "save": "Orijinal boyutunda kaydedin",
+    "saveText": "Görselleri PNG, animasyonları GIF olarak kaydedin. Birden fazla sonucu tek ZIP dosyasında kaydedebilirsiniz.",
+    "device": "Her şey cihazınızda kalır",
+    "deviceText": "Görselleriniz hiçbir sunucuya yüklenmez. Kaydettiğiniz paletler tarayıcınızda kalır."
+  },
+  "finale": {
+    "title": "Sıra sizde.",
+    "text": "Piksellerinizi getirin. Konfetiler hazır.",
+    "scene": "Konuklar koşup sırayla turuncu düğmeye atlıyor. Konfetiler havaya saçılıyor."
+  },
+  "footer": {
+    "terms": "Koşullar ve gizlilik",
+    "source": "Kaynak kodu",
+    "trailer": "Tanıtım videosunu izleyin",
+    "brand": "Marka görselleri",
+    "notices": "Üçüncü taraf bildirimleri",
+    "art": "Tüm konuklar, resimler ve kartpostallar bu sayfa için çizildi.",
+    "palettes": "Paletler: {names}.",
+    "music": "Tanıtım müziği: {name}. Lisans: {license}."
+  }
+}
