@@ -58,14 +58,14 @@ export function musicIcon(size) {
     const py = Math.max(.24, Math.min(.76, y));
     const distance = Math.hypot(x - px, y - py);
     if (distance > .195) return [0, 0, 0, 0];
-    let color = blend([64, 222, 193], [84, 59, 193], clamp(x * .42 + y * .74));
-    color = blend(color, [155, 253, 205], clamp((.19 - distance) * -24 + .45) * (1 - y) * .79);
+    let color = blend([23, 131, 142], [34, 23, 91], clamp(x * .39 + y * .79));
+    color = blend(color, [41, 150, 161], clamp((.19 - distance) * -24 + .45) * (1 - y) * .55);
     const noteX = x + .025;
     const stem = Math.max(.488 - noteX, noteX - .572, .273 - y, y - .663);
     const flag = Math.max(.54 - noteX, noteX - .744, .273 + (noteX - .54) * .28 - y, y - .367 - (noteX - .54) * .45);
     const head = (Math.hypot((noteX - .442) * .8, (y - .665 + (noteX - .442) * .3) * 1.25) - .087);
     const note = Math.min(stem, flag, head);
-    color = blend(color, [23, 38, 108], edge(note - .026, 1 / size) * .43);
+    color = blend(color, [19, 16, 66], edge(note - .032, 1 / size) * .61);
     color = blend(color, [255, 250, 204], edge(note, 1 / size));
     return [...color, 255];
   });

@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { castFile, generateCast } from '../../art/build.mjs';
+import { FULL_PRESETS } from '../../../src/lib/palette-library.js';
+import { colorize, preparePalette, quantize } from '../../../src/lib/quantize.js';
 import cast from './cast.js';
 import { harborPicture, musicIcon } from './pictures.js';
 
@@ -40,6 +42,20 @@ describe('showcase art', () => {
     else expect(hold).toBeNull();
   });
 
+  it.each(['mono', 'glow', 'paper'])('keeps the music note readable in the %s palette', id => {
+    const colors = FULL_PRESETS.find(preset => preset.id === 'preset-' + id).colors;
+    const palette = preparePalette(colors);
+    for (const size of [24, 28]) {
+      const result = colorize(quantize(musicIcon(size), palette), palette);
+      const pixel = (x, y) => {
+        const start = (Math.floor(y * size) * size + Math.floor(x * size)) * 4;
+        return [...result.data.slice(start, start + 4)];
+      };
+      expect(pixel(.50, .44)).toEqual(pixel(.39, .66));
+      expect(pixel(.50, .44)).not.toEqual(pixel(.65, .67));
+      expect(pixel(.50, .44)).not.toEqual(pixel(.25, .35));
+    }
+  });
   it('paints a full-color landscape and an icon with clean transparent corners', () => {
     const harbor = harborPicture(44,33), icon = musicIcon(28);
     const colors = new Set();
