@@ -184,6 +184,8 @@ Max colors controls run from 2 to the active palette's color count, displaying t
 
 `site/` is the page at `/party/`: its own Vite root, texts (`site/src/locales`) and storage keys (`colorfetti-site-…`), so nothing of it reaches the app's bundle. It takes the recoloring, the presets and the font from `src/`. `site/src/stage` is the dance floor: `line.js` moves the guests (one bar is eight half beats; a guest wears a piece's palette from the moment it lands), `colors.js` gives every preset a floor in its own colors, so a new preset needs a line in `FLOORS`. The guests, postcards, 1-bit guests and the GIF are generated: `node site/art/build.mjs`, `node site/art/postcards.mjs`, `node site/art/app-output.mjs`. `npm test` fails when they are out of date.
 
+`site/src/shots` holds screenshots of the app itself, for every language and both modes: the guests as GIFs on the wall in Mulfok 32, 1440x800 at 1.5 pixels per point and 390x780 at 2, saved as WebP at quality 75. No test notices when the app's look changes, so take them again then.
+
 ## Localization
 
 User-facing text comes from `src/locales/en.json` (whisper-i18n). After changing it, update the other languages with `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md`; `npm run check:locales` must pass.
