@@ -91,6 +91,7 @@ main > .stage + section { padding-top: clamp(32px, 3.6vw, 60px); }
 main > section.onebit { padding-top: clamp(48px, 4.6vw, 76px); }
 h2 { font-size: clamp(34px, 4.6vw, 84px); line-height: 1; font-weight: 700; letter-spacing: -.045em; text-wrap: balance; }
 :root:is(:lang(ja), :lang(zh), :lang(ko)) h2:not(.original h2) { letter-spacing: -.01em; line-height: 1.2; font-size: clamp(30px, 3.7vw, 68px); }
+:root:is(:lang(ja), :lang(zh), :lang(ko)) .finale .text h2 { font-size: clamp(34px, 5.8vw, 108px); }
 .text { padding: 0 var(--gap); display: grid; gap: 20px var(--gap); }
 .text > p { max-width: 34em; font-size: clamp(18px, 1.45vw, 24px); line-height: 1.45; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
@@ -215,7 +216,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .dock .party { width: 100%; } .dock .party span { width: 100%; justify-content: center; min-height: 48px; }
 }
 @media (max-width: 599px) { .more { grid-template-columns: 1fr; gap: 20px; } }
-@media (max-width: 339px) { .language-name { display: none; } }
+@media (max-width: 339px) { .language-name { display: none; } section:not(.hero, .finale) h2 { font-size: 32px; } }
 @media (forced-colors: active) {
   .piece, .piece i, .chip span { forced-color-adjust: none; }
   .party span, .throw, .pool, .face { border: 2px solid; }
