@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "title": "Colorfetti: Schmeiß eine Palettenparty für deine Pixel",
+    "description": "Schmeiß eine Palettenparty für deine Pixel. Färbe Bilder, Sprites und animierte GIFs um: mit einer Palette aus deinen Bildern, einer fertigen oder einer eigenen, alles im Browser."
+  },
+  "nav": {
+    "skip": "Zum Inhalt springen",
+    "home": "Colorfetti, zum Seitenanfang",
+    "open": "Colorfetti öffnen",
+    "language": "Sprache",
+    "automatic": "Automatisch",
+    "languageFailed": "Diese Sprache konnte nicht geladen werden. Bitte versuch es noch einmal.",
+    "lightsOff": "Licht ausschalten",
+    "lightsOn": "Licht einschalten"
+  },
+  "hero": {
+    "title": "Schmeiß eine Palettenparty für deine Pixel.",
+    "text": "Färbe Bilder, Sprites und animierte GIFs um: mit einer Palette aus deinen Bildern, einer fertigen oder einer eigenen, alles im Browser.",
+    "facts": "Kostenlos. Ohne Installation. Bilder bleiben auf deinem Gerät.",
+    "scene": "Tanzende Pixel-Gäste tragen ein gemaltes Hafenbild und ein Musiksymbol. Sie kommen in ihren eigenen Farben. Sobald sie auf einem riesigen Stück Konfetti landen, tragen alle dieselbe Palette: {name}.",
+    "rule": "Eine Palette für alle deine Bilder.",
+    "by": "von {author}",
+    "throw": "Neue Palette werfen",
+    "palettes": "Palette auswählen",
+    "status": "{name}, {colors}. Alle Bilder auf der Tanzfläche haben neue Farben.",
+    "pause": "Tanz anhalten",
+    "play": "Weitertanzen"
+  },
+  "colors": {
+    "one": "{count} Farbe",
+    "other": "{count} Farben"
+  },
+  "postcards": {
+    "title": "Leih dir die Farben eines Bildes.",
+    "text": "Importiere die Farben eines Bildes. Oder wähle „Auto“: Dann baut Colorfetti aus deinen eigenen Bildern eine gemeinsame Palette.",
+    "choose": "Wähle eine Postkarte",
+    "found": {
+      "one": "{count} Farbe in diesem Bild",
+      "other": "{count} Farben in diesem Bild"
+    },
+    "scene": "Tanzende Gäste laufen über ein riesiges Stück Konfetti. Dort tragen sie die Farben dieser Postkarte: {name}.",
+    "status": "{name}. Die Gäste tragen jetzt diese Farben.",
+    "names": {
+      "market": "Nachtmarkt",
+      "oasis": "Wüstenoase",
+      "snow": "Schnee am Morgen"
+    }
+  },
+  "motion": {
+    "title": "Jedes Einzelbild bleibt im Takt.",
+    "text": "Gib ein animiertes GIF hinein, und eine Palette färbt jedes Einzelbild um. Du bekommst wieder ein animiertes GIF, im selben Tempo.",
+    "scene": "Ein Skelett mit Partyhut tanzt auf einem Stück Konfetti. Daneben liegen die {count} Einzelbilder seines Tanzes, alle in derselben Palette: {name}. Das Bild, das gerade läuft, ist markiert.",
+    "gift": "Nimm das Skelett mit nach Hause",
+    "giftText": "Lade ein echtes GIF herunter, geschrieben von Colorfetti: {frames} Einzelbilder, {colors}, {size} kB."
+  },
+  "onebit": {
+    "title": "Oder nur zwei Farben.",
+    "text": "Der optionale 1-Bit-Modus zeichnet deine Bilder mit nur zwei Farben neu. Wähle aus {styles} Stilen und {pairs} Farbpaaren, nimm eigene Farben oder mach eine Farbe transparent.",
+    "scene": "Fünf Gäste tanzen auf fünf Stücken Konfetti, jeder in nur zwei Farben und in einem anderen 1-Bit-Stil: {styles}.",
+    "style": {
+      "cutout": "Ausschnitt",
+      "hatch": "Schraffur",
+      "icon": "Symbol",
+      "atkinson": "Atkinson",
+      "lines": "Linien"
+    }
+  },
+  "app": {
+    "title": "Das war die Party. Das ist die App.",
+    "shot": "Colorfetti auf einem Computer: Die Gäste liegen als Kacheln nebeneinander, alle in derselben Palette: {name}. Darunter sind die Paletten und die Knöpfe zum Speichern.",
+    "phone": "Colorfetti auf einem Smartphone, alle Knöpfe in Reichweite des Daumens.",
+    "images": "Viele Bilder auf einmal umfärben",
+    "imagesText": "Zieh sie hinein, füge sie ein oder wähle sie aus: Eine Palette färbt alle um.",
+    "palettes": "Palette wählen oder importieren",
+    "palettesText": "Starte mit {count} fertigen Paletten, nimm Farben aus einem Bild, füge einen Lospec-Link ein oder importiere eine Aseprite-, HEX-, TXT-, GPL- oder PAL-Datei.",
+    "tune": "Feinabstimmung",
+    "tuneText": "Begrenze die Farbanzahl, entferne einzelne störende Pixel oder nutze Dithering. Eine Palette fasst bis zu 256 Farben.",
+    "save": "In Originalgröße speichern",
+    "saveText": "Bilder werden als PNG gespeichert, Animationen als GIF und mehrere zusammen als ein ZIP.",
+    "device": "Alles bleibt auf deinem Gerät",
+    "deviceText": "Deine Bilder werden nie hochgeladen. Gespeicherte Paletten bleiben in deinem Browser."
+  },
+  "finale": {
+    "title": "Jetzt du.",
+    "text": "Bring deine Pixel mit. Das Konfetti liegt bereit.",
+    "scene": "Einer nach dem anderen nehmen die Gäste Anlauf und springen kopfüber in den orangefarbenen Knopf. Konfetti spritzt hoch."
+  },
+  "footer": {
+    "terms": "Nutzung & Datenschutz",
+    "source": "Quellcode",
+    "trailer": "Trailer ansehen",
+    "brand": "Logos und Marke",
+    "notices": "Hinweise zu Drittanbietern",
+    "art": "Alle Gäste, Bilder und Postkarten wurden für diese Seite gezeichnet.",
+    "palettes": "Paletten: {names}.",
+    "music": "Musik im Trailer: {name}, {license}."
+  }
+}

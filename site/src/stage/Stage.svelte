@@ -58,7 +58,11 @@
   }
   function land(index, id) {
     palettes[index] = id;
-    if (line) { if (still()) { line.palettes[index] = id; line.draw(); } else line.impact(index, id); }
+    if (line && still()) { line.palettes[index] = id; line.draw(); }
+    else if (line) { // it hits the floor, gives a little and lies still
+      line.impact(index, id);
+      box.children[index].animate([{ transform: 'scale(1.05)' }, { transform: 'scale(.992)', offset: .55 }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+    }
     onland?.(index, id);
   }
 

@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "title": "Colorfetti：给像素开一场调色板派对",
+    "description": "给像素开一场调色板派对。用取自作品的调色板、预设调色板或你自己的调色板，为图片、精灵图和 GIF 动画重新着色，全程在浏览器中完成。"
+  },
+  "nav": {
+    "skip": "跳到正文",
+    "home": "Colorfetti，回到页面顶部",
+    "open": "打开 Colorfetti",
+    "language": "语言",
+    "automatic": "自动",
+    "languageFailed": "无法加载这种语言，请重试。",
+    "lightsOff": "关灯",
+    "lightsOn": "开灯"
+  },
+  "hero": {
+    "title": "给像素开一场调色板派对。",
+    "text": "用取自作品的调色板、预设调色板或你自己的调色板，为图片、精灵图和 GIF 动画重新着色，全程在浏览器中完成。",
+    "facts": "免费。无需安装。图片不会离开你的设备。",
+    "scene": "跳舞的像素客人举着港口风景画和音乐图标。它们带着自己的颜色走来，一落到巨大的彩纸上，就全都换上同一个调色板：{name}。",
+    "rule": "一个调色板，用于你的所有图片。",
+    "by": "作者：{author}",
+    "throw": "再扔一个调色板",
+    "palettes": "选择调色板",
+    "status": "{name}，{colors}。舞池里的每张图片都换了颜色。",
+    "pause": "暂停跳舞",
+    "play": "开始跳舞"
+  },
+  "colors": {
+    "other": "{count} 种颜色"
+  },
+  "postcards": {
+    "title": "借一幅画的颜色。",
+    "text": "导入一幅画的颜色。也可以选择“自动”，让 Colorfetti 根据你自己的图片生成一个共用的调色板。",
+    "choose": "选择一张明信片",
+    "found": {
+      "other": "这幅画有 {count} 种颜色"
+    },
+    "scene": "客人们跳着舞走过一片巨大的彩纸，在上面换上这张明信片的颜色：{name}。",
+    "status": "{name}。客人们换上了它的颜色。",
+    "names": {
+      "market": "夜市",
+      "oasis": "沙漠绿洲",
+      "snow": "雪地黎明"
+    }
+  },
+  "motion": {
+    "title": "每一帧都踩在节拍上。",
+    "text": "放进一个 GIF 动画，一个调色板就为每一帧重新着色。拿回来的还是 GIF 动画，速度不变。",
+    "scene": "一具戴着派对帽的骷髅在彩纸上跳舞。旁边是这段舞蹈的 {count} 帧，都用同一个调色板：{name}。正在播放的那一帧有标记。",
+    "gift": "把骷髅带回家",
+    "giftText": "下载一个由 Colorfetti 自己的 GIF 编码器写出的真实 GIF：{frames} 帧，{colors}，{size} kB。"
+  },
+  "onebit": {
+    "title": "或者，只留两种颜色。",
+    "text": "可选的 1 位模式只用两种颜色重画你的图片。有 {styles} 种样式和 {pairs} 组配色可选，也可以自己挑颜色，或把其中一种设为透明。",
+    "scene": "五位客人在五片彩纸上跳舞，每位只有两种颜色，1 位样式各不相同：{styles}。",
+    "style": {
+      "cutout": "剪纸",
+      "hatch": "排线",
+      "icon": "图标",
+      "atkinson": "Atkinson",
+      "lines": "线条"
+    }
+  },
+  "app": {
+    "title": "派对到这里，应用从这里开始。",
+    "shot": "电脑上的 Colorfetti：客人们的图片像瓷砖一样排开，都用同一个调色板：{name}。下方是调色板和保存按钮。",
+    "phone": "手机上的 Colorfetti，所有按钮拇指都够得着。",
+    "images": "一次为多张图片重新着色",
+    "imagesText": "拖放、粘贴或选择图片，一个调色板就能全部换色。",
+    "palettes": "选择或导入调色板",
+    "palettesText": "从 {count} 个预设开始，从图片中取色，粘贴 Lospec 链接，或导入 Aseprite、HEX、TXT、GPL 或 PAL 文件。",
+    "tune": "微调效果",
+    "tuneText": "限制颜色数量、清理零散像素，或加入抖动。一个调色板最多可有 256 种颜色。",
+    "save": "按原始尺寸保存",
+    "saveText": "图片存为 PNG，动画存为 GIF，多个文件一起存为一个 ZIP。",
+    "device": "一切留在你的设备上",
+    "deviceText": "你的图片绝不会上传。保存的调色板留在你的浏览器里。"
+  },
+  "finale": {
+    "title": "轮到你了。",
+    "text": "带上你的像素，彩纸已经准备好了。",
+    "scene": "客人们一个接一个助跑，扎进橙色按钮，溅起一片彩纸。"
+  },
+  "footer": {
+    "terms": "条款与隐私",
+    "source": "源代码",
+    "trailer": "观看宣传片",
+    "brand": "品牌素材",
+    "notices": "第三方声明",
+    "art": "本页的每位客人、每幅画和每张明信片，都是专为本页绘制的。",
+    "palettes": "调色板：{names}。",
+    "music": "宣传片音乐：{name}，{license}。"
+  }
+}
