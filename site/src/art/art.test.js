@@ -1,0 +1,58 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { castFile, generateCast } from '../../art/build.mjs';
+import cast from './cast.js';
+import { harborPicture, musicIcon } from './pictures.js';
+
+describe('showcase art', () => {
+  it('ships the same cast the drawing rigs generate', () => {
+    expect(readFileSync(castFile, 'utf8').replaceAll('\r\n', '\n')).toBe(generateCast());
+    expect(Object.keys(cast)).toEqual(['flamingo', 'crab', 'octopus', 'boombox', 'duck', 'skeleton']);
+  });
+
+  it.each(Object.entries(cast))('%s has eight different poses aligned to one floor point', (name, guest) => {
+    const { w, h, colors, foot, frames, hold } = guest;
+    const inBounds = ([x, y]) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < w && y < h;
+    expect(w).toBeGreaterThanOrEqual(32);
+    expect(w).toBeLessThanOrEqual(50);
+    expect(h).toBeGreaterThanOrEqual(24);
+    expect(h).toBeLessThanOrEqual(47);
+    expect(inBounds(foot)).toBe(true);
+    expect(frames).toHaveLength(8);
+    expect(new Set(frames).size).toBe(8);
+    expect(new Set(colors).size).toBe(colors.length);
+    expect(colors.every(color => /^#[0-9a-f]{6}$/.test(color))).toBe(true);
+
+    for (const [pose, encoded] of frames.entries()) {
+      const pixels = Buffer.from(encoded, 'base64');
+      expect(pixels).toHaveLength(w * h);
+      expect(pixels.every(index => index >= 0 && index <= colors.length)).toBe(true);
+      const lastRow = Math.floor(pixels.findLastIndex(Boolean) / w);
+      expect(lastRow).toBeGreaterThanOrEqual(foot[1] - 5);
+      expect(lastRow).toBeLessThanOrEqual(foot[1] + 1);
+      expect(lastRow).toBeLessThan(h - 1);
+      if (name === 'duck') {
+        expect(inBounds(hold[pose])).toBe(true);
+        expect(hold[pose][1]).toBeLessThan(foot[1]);
+      }
+    }
+    if (name === 'duck') expect(hold).toHaveLength(8);
+    else expect(hold).toBeNull();
+  });
+
+  it('paints a full-color landscape and an icon with clean transparent corners', () => {
+    const harbor = harborPicture(44,33), icon = musicIcon(28);
+    const colors = new Set();
+    for (let n = 0; n < harbor.data.length; n += 4) {
+      colors.add(harbor.data.subarray(n,n+3).join(','));
+    }
+    expect(colors.size).toBeGreaterThan(1000);
+    expect(harbor.data).toHaveLength(44 * 33 * 4);
+    expect(icon.data).toHaveLength(28 * 28 * 4);
+    for (const image of [harbor, icon]) {
+      expect(image.data.every((value, i) => i % 4 !== 3 || value === 0 || value === 255)).toBe(true);
+    }
+    expect(icon.data[3]).toBe(0);
+    expect(icon.data[(14 * 28 + 14) * 4 + 3]).toBe(255);
+  });
+});
