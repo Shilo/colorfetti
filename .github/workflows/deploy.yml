@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm run build:site # the showcase page, into dist/party/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

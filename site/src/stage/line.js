@@ -125,6 +125,7 @@ export class Line {
     const { pen, canvas } = this;
     if (!this.places) return;
     pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.imageSmoothingEnabled = false;
     pen.clearRect(0, 0, canvas.width, canvas.height);
     if (this.shake) pen.translate(0, Math.round(Math.sin(this.shake / 16) * 1.4));
     const dancers = this.dancers(quiet);
@@ -133,14 +134,14 @@ export class Line {
     for (const bit of this.bits) { pen.fillStyle = bit.color; pen.fillRect(Math.round(bit.x), Math.round(bit.y), bit.w, bit.h); }
   }
 
-  floor({ x, y, lift, member, lit = true, fixed }) {
+  floor({ x, y, lift, member, lit = true, fixed, zoom = 1 }) {
     const { pen } = this, at = this.pieces.findIndex(p => x >= p.x && x < p.x + p.w && y > p.y && y <= p.y + p.h);
     const piece = this.pieces[at], floor = piece && FLOORS[this.palettes[at]];
     if (fixed && lit && piece) { // the frame that plays right now
       pen.fillStyle = floor[this.dark ? 'foot' : 'mark'] ?? floor.foot;
       pen.fillRect(Math.round(x) - 20, Math.round(y) + 3, 40, 2);
     }
-    const left = Math.round(x), top = Math.round(y), wide = Math.max(3, Math.round((member.wide ?? 9) - lift / 3));
+    const left = Math.round(x), top = Math.round(y), wide = Math.max(3, Math.round((member.wide ?? 9) * zoom - lift / 3));
     if (piece && this.dark) { // A lit panel: the tile under a foot lights up.
       if (fixed || lift > 1 || floor.foot === floor.night) return;
       const tx = piece.x + Math.floor((x - piece.x) / TILE) * TILE, ty = piece.y + Math.floor((y - 1 - piece.y) / TILE) * TILE;
@@ -152,17 +153,17 @@ export class Line {
     }
   }
 
-  dancer({ member, x, y, lift, pose, on, face }) {
+  dancer({ member, x, y, lift, pose, on, face, zoom = 1 }) {
     const { pen } = this, { guest, carry } = member, colors = this.colorsOf(on);
-    const left = Math.round(x), top = Math.round(y - lift) - guest.foot[1];
+    const left = Math.round(x), top = Math.round(y - lift) - guest.foot[1] * zoom;
     const put = (image, at, above) => pen.drawImage(sprite(image, colors), at, above);
     if (carry) { // The picture itself is never mirrored: the app does not do that either.
       const [hx, hy] = guest.hold[pose], cx = left + (hx - guest.foot[0]) * face;
       put(carry, Math.round(cx - carry.width / 2), top + hy - carry.height + 2);
     }
     pen.save();
-    pen.translate(left, 0); pen.scale(face, 1);
-    put(guest.frames[pose], -guest.foot[0], top);
+    pen.translate(left, top); pen.scale(face * zoom, zoom);
+    put(guest.frames[pose], -guest.foot[0], 0);
     pen.restore();
   }
 }

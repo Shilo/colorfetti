@@ -29,7 +29,7 @@
       <p class="name"><b>{now.name}</b> {t('colors', { count: now.colors.length })}</p>
     </div>
   </div>
-  <Stage bind:this={stage} {layout} narrow={2} bind:palettes={floor} height={small ? '360px' : 'var(--frames)'}
+  <Stage bind:this={stage} {layout} narrow={2} bind:palettes={floor} height={small ? '424px' : 'var(--frames)'}
     label={t('motion.scene', { count: 8, name: now.name })} onland={(_, id) => (status = paletteOf(id).name)} />
   <p class="gift"><a href={gif} download="dancing-skeleton.gif">{t('motion.gift')}</a>
     <span>{t('motion.giftText', { frames: facts.gif.frames, colors: t('colors', { count: facts.gif.colors }), size: formatNumber(facts.gif.kilobytes) })}</span></p>

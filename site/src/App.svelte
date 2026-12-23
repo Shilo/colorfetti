@@ -7,6 +7,7 @@
   import Frames from './scenes/Frames.svelte';
   import Hero from './scenes/Hero.svelte';
   import OneBit from './scenes/OneBit.svelte';
+  import Postcards from './scenes/Postcards.svelte';
   import TheApp from './scenes/TheApp.svelte';
   import Icon from './ui/Icon.svelte';
   import LanguageSheet from './ui/LanguageSheet.svelte';
@@ -38,6 +39,7 @@
 </header>
 <main id="main" tabindex="-1">
   <Hero app={APP} />
+  <Postcards />
   <Frames />
   <OneBit />
   <TheApp />

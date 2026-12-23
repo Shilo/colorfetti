@@ -15,7 +15,7 @@
   --floor: #fffdf9; --ink: #202020; --soft: #5d5953; --line: #d9d3c8; --sheet: #ece7dd; --lift: #ffffff;
   --orange: #f47a34; --teal: #0eaaa5; --violet: #7952c7; --pink: #e63e82; --yellow: #f4c340; --on: #111111;
   --gap: clamp(16px, 4vw, 56px); --bar: 72px;
-  --floor-wide: 384px; --floor-small: 396px; --frames: 424px; --rooms: 400px; --run: 420px;
+  --floor-wide: 384px; --floor-small: 396px; --frames: 424px; --rooms: 328px; --run: 420px;
   --face: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light; font: 400 18px/1.5 var(--face); color: var(--ink); background: var(--floor);
   -webkit-text-size-adjust: 100%; scroll-padding-top: 96px;
@@ -142,6 +142,8 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
     linear-gradient(to bottom, transparent calc(var(--tile) - var(--px)), var(--floor) 0) 0 0 / var(--tile) var(--tile),
     var(--night);
 }
+/* Two colors are two colors: no seams in these floors. */
+:root[data-theme='dark'] .plain .piece { background: var(--night); }
 .piece i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--px) * 2); }
 
 .under { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0 40px; }
@@ -175,7 +177,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   a:hover { text-decoration-thickness: 2px; }
 }
 
-@media (min-width: 1700px) { :root { --floor-wide: 480px; --frames: 530px; --rooms: 500px; --run: 525px; } }
+@media (min-width: 1700px) { :root { --floor-wide: 480px; --frames: 530px; --rooms: 410px; --run: 525px; } }
 @media (max-width: 899px) {
   :root { --bar: 56px; }
   .language-word, .bar-open { display: none; }
@@ -189,6 +191,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .pitch { gap: 12px; }
   .pitch .party { width: 100%; } .pitch .party span { width: 100%; justify-content: center; min-height: 52px; }
   .facts { font-size: 15px; }
+  .hero .stage { margin-top: -16px; pointer-events: none; }
   .under { grid-template-columns: 1fr; gap: 12px; padding: 12px var(--gap) 40px; }
   .under > div:first-child, .palette { padding: 0; }
   .palette { order: -1; }

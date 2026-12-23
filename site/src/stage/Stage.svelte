@@ -7,7 +7,7 @@
   import { join, motion, still, wake } from './motion.svelte.js';
   import { lights } from '../ui/lights.svelte.js';
 
-  let { cast = [], layout, palettes = $bindable([]), height, label, start = 0, narrow = 3, onland } = $props();
+  let { cast = [], layout, palettes = $bindable([]), height, label, start = 0, narrow = 3, plain = false, onland } = $props();
   let box = $state(), canvas = $state();
   let width = $state(0), high = $state(0), scale = $state(4);
   let pieces = $state([]);
@@ -72,7 +72,7 @@
   };
 </script>
 
-<div class="stage" bind:this={box} style:height={height} role="img" aria-label={label}>
+<div class="stage" class:plain bind:this={box} style:height={height} role="img" aria-label={label}>
   {#each pieces as piece, index (index)}
     <div class="piece" style={paper(piece, palettes[index])}><i style:background={strip(palettes[index])}></i></div>
   {/each}

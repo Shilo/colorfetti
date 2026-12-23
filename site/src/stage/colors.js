@@ -8,20 +8,20 @@ export const paletteOf = id => added.get(id) ?? PALETTES.find(palette => palette
 
 // How a piece of confetti looks in each palette, always in that palette's own colors.
 // day: the paper. night: the lit panel, and the tile under a foot. With only two colors the floor
-// takes the dark one, so that no guest disappears in it.
+// takes the dark one and stays unlit, so that no guest disappears in it.
 export const FLOORS = {
   icecreamgb: { day: '#f9a875', night: '#eb6b6f', foot: '#fff6d3' },
   gameboy: { day: '#9bbc0f', night: '#8bac0f', foot: '#9bbc0f' },
   pico8: { day: '#ffec27', night: '#29adff', foot: '#ffec27' },
   mulfok32: { day: '#ffc3f2', night: '#6d80fa', foot: '#aee2ff' },
   edg8: { day: '#e6da29', night: '#7b53ad', foot: '#e6da29' },
-  mono: { day: '#000000', night: '#000000', foot: '#ffffff' },
+  mono: { day: '#000000', night: '#000000', foot: '#000000' },
   res64: { day: '#8ff8e2', night: '#0b8a8f', foot: '#30e1b9' },
   db16: { day: '#6dc2ca', night: '#597dce', foot: '#dad45e' },
-  paper: { day: '#382b26', night: '#382b26', foot: '#b8c2b9' },
+  paper: { day: '#382b26', night: '#382b26', foot: '#382b26' },
   edg32: { day: '#feae34', night: '#3e8948', foot: '#63c74d' },
   gray8: { day: '#dbdbdb', night: '#6d6d6d', foot: '#dbdbdb' },
-  glow: { day: '#222323', night: '#222323', foot: '#f0f6f0' },
+  glow: { day: '#222323', night: '#222323', foot: '#222323' },
 };
 // Each throw looks very different from the one before it.
 export const THROWS = Object.keys(FLOORS);

@@ -13,8 +13,8 @@
   const LIGHT = ['octopus', 'crab'];
   const members = rooms.map(room => ({ guest: drawn(room) }));
   const floor = rooms.map(({ name, pair, colors: [dark, light] }) => {
-    const [ground, foot] = LIGHT.includes(name) ? [light, light] : [dark, light];
-    addPalette('pair-' + pair, pair, [dark, light], { day: ground, night: ground, foot });
+    const ground = LIGHT.includes(name) ? light : dark;
+    addPalette('pair-' + pair, pair, [dark, light], { day: ground, night: ground, foot: ground });
     return 'pair-' + pair;
   });
   const layout = roomsLayout(members);
@@ -26,7 +26,7 @@
 <svelte:window onresize={() => (small = innerWidth < 900)} />
 
 <section class="scene onebit">
-  <Stage {layout} palettes={floor} height={small ? '480px' : 'var(--rooms)'} label={t('onebit.scene', { styles: names })} />
+  <Stage {layout} plain palettes={floor} height={small ? '510px' : 'var(--rooms)'} label={t('onebit.scene', { styles: names })} />
   <ul class="tags" aria-hidden="true">
     {#each rooms as room (room.name)}<li><b>{t(STYLES[room.style])}</b> {room.pair}</li>{/each}
   </ul>

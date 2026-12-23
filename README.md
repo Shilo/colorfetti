@@ -65,6 +65,8 @@ npm run dev
 
 `npm test` checks the translations and runs the unit tests, `npm run build` writes the site to `dist/`.
 
+The showcase page at `/party/` is a small site of its own in [site/](site/). `npm run dev:site` serves it on port 4174, and `npm run build:site`, after `npm run build`, adds it to the build as `dist/party/`. Its texts are in [site/src/locales/](site/src/locales/).
+
 `npm run icons` regenerates the logos, favicons and app icons from the SVG masters in [public/brand/](public/brand/), and `npm run social` redraws the social preview. See [Brand assets](docs/brand.md) and the [brand guide](docs/research/2026-10-13-colorfetti-identity.md).
 
 `node bench/palette-qa.mjs dist` checks the built app through real controls, including independently decoded palette exports, cross-tab storage changes, GIF comparison during pending conversion, and all twelve 1-bit color pairs with all eleven styles. Set `BASE_REF` to the pre-feature Git revision when running this compatibility check after committing the feature.
