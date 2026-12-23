@@ -137,7 +137,7 @@ export class Line {
     if (this.shake) pen.translate(0, Math.round(Math.sin(this.shake / 16) * 1.4));
     const dancers = this.dancers(quiet);
     for (const d of dancers) this.floor(d);
-    for (const d of dancers) if (globalThis.SPLIT) { const p = this.pieces[0], wide = p.x > 0; for (const on of [null, 0]) { pen.save(); pen.beginPath(); if (wide) pen.rect(on == null ? 0 : p.x, 0, on == null ? p.x : 999, 999); else pen.rect(0, on == null ? 0 : p.y, 999, on == null ? p.y : 999); pen.clip(); this.dancer({ ...d, on }); pen.restore(); } } else this.dancer(d);
+    for (const d of dancers) this.dancer(d);
     for (const bit of this.bits) { pen.fillStyle = bit.color; pen.fillRect(Math.round(bit.x), Math.round(bit.y), bit.w, bit.h); }
   }
 
