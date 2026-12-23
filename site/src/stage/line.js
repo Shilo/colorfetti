@@ -1,7 +1,7 @@
 // The conga line. Guests stand on places. In every bar each of them dances to the next place:
 // one, two, three, KICK. A place can lie on a piece of confetti, and a guest wears that piece's
 // palette from the moment it lands there.
-import { FLOORS, paletteOf, sprite } from './colors.js';
+import { FLOORS, halo, paletteOf, sprite } from './colors.js';
 
 export const HALF_BEAT = 265; // ms: a relaxed 113 beats per minute
 const KICK = 7;
@@ -11,7 +11,8 @@ const smooth = u => u * u * (3 - 2 * u);
 
 export class Line {
   visible = false;
-  time = 0;
+  beat = 0; // the page's clock, in half beats
+  offset = 0; // how far this line is behind it: always whole hops, so everybody lands together
   bits = [];
   leap = null; // the jump that a thrown piece causes: { left, height, speed, after }
   shake = 0;
@@ -31,24 +32,29 @@ export class Line {
     this.draw();
   }
 
+  get time() { return this.beat - this.offset; }
+  set time(time) { this.offset = this.beat - time; }
+  // Back on the screen: in step with the others.
+  join(beat) { this.beat = beat; this.offset = Math.round(this.offset / 8) * 8; }
+
   colorsOf(piece) { return piece == null ? null : paletteOf(this.palettes[piece]).colors; }
 
-  tick(step) {
+  tick(step, beat = this.beat + step / HALF_BEAT) {
     for (const bit of this.bits) { bit.left -= step; bit.vy += step * .00035; bit.x += bit.vx * step; bit.y += bit.vy * step; }
     this.bits = this.bits.filter(bit => bit.left > 0);
     this.shake = Math.max(0, this.shake - step);
-    if (this.leap) this.fall(step); else {
-      const before = this.time;
-      this.time += step / HALF_BEAT;
+    const before = this.time;
+    this.beat = beat;
+    if (this.leap) { this.time = before; this.fall(step); } else {
       if (Math.floor(before) !== Math.floor(this.time) && Math.floor(this.time) % 8 === 5) this.landed();
     }
     this.draw();
   }
 
-  // Nothing in the air: everybody is back on the floor, on the next beat.
-  calm() {
-    this.leap = null; this.shake = 0; this.bits = [];
-    if (this.time % 2 < 1) this.time = Math.floor(this.time / 2) * 2 + 1;
+  // Nothing in the air: everybody is on the floor, on the beat at which the page rests.
+  calm(beat) {
+    this.leap = null; this.shake = 0; this.bits = []; 
+    this.beat = beat; this.offset = Math.round(this.offset / 2) * 2;
   }
 
   // A piece is on its way and lands in `ms`: everybody jumps, and comes down on it.
@@ -62,7 +68,9 @@ export class Line {
       leap.height = Math.max(0, leap.height + leap.speed * step - leap.gravity * step * step / 2);
       leap.speed -= leap.gravity * step; leap.left -= step;
       if (leap.left <= 0) leap.height = 0;
-    } else if ((leap.after += step) > 780) this.leap = null;
+    } else if ((leap.after += step) > 520 && mod(this.offset, 2) < step / HALF_BEAT + .001) {
+      this.leap = null; this.offset = Math.floor(this.offset / 2) * 2; // on with the dance, on the beat
+    }
   }
 
   // The thrown piece has landed: new colors, all at once.
@@ -137,8 +145,32 @@ export class Line {
     if (this.shake) pen.translate(0, Math.round(Math.sin(this.shake / 16) * 1.4));
     const dancers = this.dancers(quiet);
     for (const d of dancers) this.floor(d);
+    if (this.dark) this.halos(dancers);
     for (const d of dancers) this.dancer(d);
     for (const bit of this.bits) { pen.fillStyle = bit.color; pen.fillRect(Math.round(bit.x), Math.round(bit.y), bit.w, bit.h); }
+  }
+
+  // The seams between the lit tiles stop one pixel before a guest, so that they never cut its legs.
+  halos(dancers) {
+    const { pen } = this;
+    this.pieces.forEach((piece, at) => {
+      pen.save(); pen.beginPath(); pen.rect(piece.x, piece.y, piece.w, piece.h - 2); pen.clip();
+      for (const { member: { guest, carry }, x, y, lift, pose, face, zoom = 1 } of dancers) {
+        const left = Math.round(x), top = Math.round(y - lift) - guest.foot[1] * zoom, color = FLOORS[this.palettes[at]].night;
+        if (left + 60 * zoom < piece.x || left - 60 * zoom > piece.x + piece.w) continue;
+        if (carry) this.carried(halo(carry, color), guest, pose, face, left, top, 1);
+        pen.save(); pen.translate(left, top); pen.scale(face * zoom, zoom);
+        pen.drawImage(halo(guest.frames[pose], color), -guest.foot[0] - 1, -1);
+        pen.restore();
+      }
+      pen.restore();
+    });
+  }
+
+  // The picture that a guest carries is never mirrored: the app does not do that either.
+  carried(image, guest, pose, face, left, top, rim = 0) {
+    const [x, y] = guest.hold[pose], width = image.width - rim * 2, height = image.height - rim * 2;
+    this.pen.drawImage(image, Math.round(left + (x - guest.foot[0]) * face - width / 2) - rim, top + y - height + 2 - rim);
   }
 
   floor({ x, y, lift, member, lit = true, fixed, zoom = 1 }) {
@@ -163,14 +195,10 @@ export class Line {
   dancer({ member, x, y, lift, pose, on, face, zoom = 1 }) {
     const { pen } = this, { guest, carry } = member, colors = this.colorsOf(on);
     const left = Math.round(x), top = Math.round(y - lift) - guest.foot[1] * zoom;
-    const put = (image, at, above) => pen.drawImage(sprite(image, colors), at, above);
-    if (carry) { // The picture itself is never mirrored: the app does not do that either.
-      const [hx, hy] = guest.hold[pose], cx = left + (hx - guest.foot[0]) * face;
-      put(carry, Math.round(cx - carry.width / 2), top + hy - carry.height + 2);
-    }
+    if (carry) this.carried(sprite(carry, colors), guest, pose, face, left, top);
     pen.save();
     pen.translate(left, top); pen.scale(face * zoom, zoom);
-    put(guest.frames[pose], -guest.foot[0], 0);
+    pen.drawImage(sprite(guest.frames[pose], colors), -guest.foot[0], 0);
     pen.restore();
   }
 }

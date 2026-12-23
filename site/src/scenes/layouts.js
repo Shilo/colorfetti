@@ -1,22 +1,43 @@
 // Where the line walks, in art pixels. `small` is the page's phone layout (under 900 px). A place with `on` lies on that piece of confetti; `via` are
 // the two steps before the jump onto it.
 
+// From guest to guest there are at least ROOM pixels, so that a kick never touches the next one.
+const ROOM = 57;
+
 // Wide: from left to right, and the piece fills the right half. Small: along the top, then a jump
 // down onto a piece as wide as the screen, and back along it.
 export function heroLayout(w, h, small) {
   if (!small) {
-    const middle = Math.round(w * .5), step = Math.round(w / 8), y = h - 22, places = [];
-    for (let x = middle - Math.round(step / 2) - step * 4; x < middle; x += step) places.push({ x, y });
-    for (let x = middle + Math.round(step / 2); x < w + step; x += step) places.push({ x, y, on: 0 });
-    places[5].via = [{ x: Math.round(middle - step * .4), y }, { x: Math.round(middle - step * .28), y }];
+    const middle = Math.round(w / 2), half = Math.max(2, Math.floor(middle / ROOM)), step = middle / half, y = h - 22, places = [];
+    for (let i = -half - 1; i <= half; i++) places.push({ x: Math.round(middle + step * (i + .5)), y, ...(i >= 0 && { on: 0 }) });
+    places[half + 1].via = [{ x: Math.round(middle - step * .4), y }, { x: Math.round(middle - step * .28), y }];
     return { places, pieces: [{ x: middle, y: h - 56, w: w - middle + 4, h: 54 }] };
   }
-  const step = Math.round(w / 3), top = h - 72, low = top + 58; // the feet in the middle of a tile
-  const places = [-1, 0, 1, 2].map(i => ({ x: Math.round(step * (i + .5)), y: top }));
-  places.push({ x: Math.round(step * 2.5), y: low, on: 0, face: -1, via: [{ x: Math.round(step * 2.58), y: top }, { x: Math.round(step * 2.66), y: top }] });
-  for (const i of [1, 0, -1]) places.push({ x: Math.round(step * (i + .5)), y: low, on: 0, face: -1 });
+  const step = Math.max(46, Math.min(80, Math.round(w * .4))), top = h - 72, low = top + 58; // the feet in the middle of a tile
+  const first = Math.round(w * .17), turn = Math.max(first + step + 20, w - 26), places = [];
+  for (let i = -1; first + step * i < turn - 20; i++) places.push({ x: first + step * i, y: top });
+  const last = places.at(-1).x;
+  places.push({ x: turn, y: low, on: 0, face: -1, via: [{ x: last + Math.round((turn - last) * .25), y: top }, { x: last + Math.round((turn - last) * .5), y: top }] });
+  for (let x = turn - step; x > -step * 1.5; x -= step) places.push({ x, y: low, on: 0, face: -1 });
   return { places, pieces: [{ x: 0, y: top + 12, w: w + 2, h: h - top - 14 }] };
 }
+
+// The row that leads from one scene to the next.
+export function rowLayout(w, h) {
+  const count = Math.max(2, Math.floor(w / ROOM)), step = w / count, places = [];
+  for (let i = -1; i <= count + 1; i++) places.push({ x: Math.round(step * (i + .5)), y: h - 3 });
+  return { places, pieces: [] };
+}
+
+// The same way in the other direction.
+export const mirror = layout => (w, h, small) => {
+  const { places = [], pieces = [], ...rest } = layout(w, h, small), over = ({ x, y }) => ({ x: w - x, y });
+  return {
+    ...rest,
+    places: places.map(place => ({ ...place, x: w - place.x, face: -(place.face ?? 1), ...(place.via && { via: place.via.map(over) }) })),
+    pieces: pieces.map(piece => ({ ...piece, x: w - piece.x - piece.w })),
+  };
+};
 
 // One dancer on a tall piece, and beside it (small: below it) all frames of the dance on a wide one.
 export const framesLayout = member => (w, h, small) => {
@@ -55,7 +76,7 @@ export const roomsLayout = members => (w, h, small) => {
 
 // A run along the edge of the button, then a dive into it.
 export const finaleLayout = colors => (w, h, small) => {
-  const hole = Math.round(w * (small ? .7 : .68)), step = !small ? Math.round(w / 7.6) : 43, y = h - 1, places = [];
+  const hole = Math.round(w * (small ? .7 : .68)), step = small ? 52 : Math.max(ROOM, Math.round(w / 6.4)), y = h - 1, places = [];
   for (let x = hole - step; x > -step * 1.5; x -= step) places.unshift({ x, y });
   places.push({ x: hole, y: h + 70, dive: colors, splash: h - 2, via: [{ x: hole - step * .72, y }, { x: hole - step * .5, y }] });
   return { places: [...places, { x: hole + 1, y: h + 90 }], pieces: [] };

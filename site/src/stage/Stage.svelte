@@ -4,7 +4,7 @@
   import { onMount, untrack } from 'svelte';
   import { FLOORS, paletteOf } from './colors.js';
   import { Line, TILE } from './line.js';
-  import { join, motion, still, wake } from './motion.svelte.js';
+  import { join, motion, rest, still, wake } from './motion.svelte.js';
   import { lights } from '../ui/lights.svelte.js';
 
   let { cast = [], layout, palettes = $bindable([]), height, label, start = 0, narrow = 3, plain = false, onland } = $props();
@@ -32,14 +32,14 @@
     fit();
     const leave = join(canvas, line), watch = new ResizeObserver(fit);
     watch.observe(box);
-    const hidden = () => { if (document.hidden) { settle(); line.calm(); } };
+    const hidden = () => { if (document.hidden) { settle(); line.calm(rest()); } };
     document.addEventListener('visibilitychange', hidden);
     return () => { leave(); watch.disconnect(); document.removeEventListener('visibilitychange', hidden); };
   });
   $effect(() => { lights.dark; untrack(() => { if (line) { fit(); wake(); } }); });
   $effect(() => {
     const { paused, reduced } = motion;
-    untrack(() => { if (line) { if (paused) { settle(); line.calm(); } line.quiet = paused && reduced; wake(); } });
+    untrack(() => { if (line) { if (paused) { settle(); line.calm(rest()); } line.quiet = paused && reduced; wake(); } });
   });
   $effect(() => { if (line && cast !== line.cast) { line.cast = cast; line.draw(); } });
 
@@ -96,7 +96,7 @@
   };
 </script>
 
-<div class="stage" class:plain bind:this={box} style:height={height} role="img" aria-label={label}>
+<div class="stage" class:plain bind:this={box} style:height={height} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
   {#each pieces as piece, index (index)}
     <div class="piece" style={paper(piece, palettes[index])}><i style:background={strip(palettes[index])}></i></div>
   {/each}

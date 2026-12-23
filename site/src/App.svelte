@@ -8,6 +8,7 @@
   import Hero from './scenes/Hero.svelte';
   import OneBit from './scenes/OneBit.svelte';
   import Postcards from './scenes/Postcards.svelte';
+  import Row from './scenes/Row.svelte';
   import TheApp from './scenes/TheApp.svelte';
   import Icon from './ui/Icon.svelte';
   import LanguageSheet from './ui/LanguageSheet.svelte';
@@ -17,6 +18,7 @@
   // The app is one folder up, wherever both are served.
   const APP = '../';
   let past = $state(false); // the first button has scrolled away
+  let there = $state(false); // the big button at the end is in view, or already above
   $effect(() => {
     getLocale();
     document.title = t('meta.title');
@@ -26,8 +28,9 @@
     const first = document.querySelector('.hero .party');
     const bar = document.querySelector('.bar').offsetHeight; // under it, the button is gone too
     const watch = new IntersectionObserver(([entry]) => { past = !entry.isIntersecting && entry.boundingClientRect.top < bar; }, { rootMargin: `-${bar}px 0px 0px` });
-    watch.observe(first);
-    return () => watch.disconnect();
+    const end = new IntersectionObserver(([entry]) => { there = entry.isIntersecting || entry.boundingClientRect.top < 0; });
+    watch.observe(first); end.observe(document.querySelector('.pool'));
+    return () => { watch.disconnect(); end.disconnect(); };
   });
 </script>
 
@@ -40,11 +43,13 @@
 </header>
 <main id="main" tabindex="-1">
   <Hero app={APP} />
+  <Row back guests={['skeleton', 'octopus', 'duck', 'boombox', 'flamingo', 'crab']} />
   <Postcards />
+  <Row back start={2} guests={['skeleton', 'flamingo', 'boombox', 'crab', 'octopus', 'duck']} />
   <Frames />
   <OneBit />
   <TheApp />
   <Finale app={APP} />
 </main>
 <Footer app={APP} />
-<div class="dock" class:show={past} inert={!past}><Party href={APP}>{t('nav.open')}</Party></div>
+<div class="dock" class:show={past && !there} inert={!past || there}><Party href={APP}>{t('nav.open')}</Party></div>

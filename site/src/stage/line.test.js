@@ -49,7 +49,7 @@ describe('the dancing line', () => {
   it('stops with everybody on the floor and nothing in the air', () => {
     const line = floor(heroLayout);
     line.tick(50); line.impact(0, 'mono'); line.jump(460); line.tick(50);
-    line.calm();
+    line.calm(3);
     expect([line.leap, line.shake, line.bits]).toEqual([null, 0, []]);
     expect(line.dancers(false).every(dancer => dancer.lift === 0)).toBe(true);
   });

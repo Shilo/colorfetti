@@ -5,13 +5,14 @@
   import { getChoice, getLocale, getLocales, localeName, resetLocale, setLocale, t } from 'whisper-i18n/svelte';
   import Icon from './Icon.svelte';
 
-  // Two pieces to a row, a long name beside a short one. Width in twelfths of the sheet.
+  // Rows of one or two pieces, a long name beside a short one. Width in twelfths of the sheet.
   const SHEET = [
     ['en', 5, 'orange'], ['id', 7, 'teal'],
-    ['pt-BR', 8, 'violet'], ['tr', 4, 'yellow'],
-    ['de', 5, 'pink'], ['es', 7, 'orange'],
-    ['fr', 7, 'yellow'], ['ko', 5, 'violet'],
-    ['ja', 5, 'teal'], ['zh-Hans', 7, 'pink'],
+    ['pt-BR', 12, 'violet'],
+    ['tr', 5, 'yellow'], ['de', 7, 'pink'],
+    ['fr', 7, 'orange'], ['es', 5, 'teal'],
+    ['ko', 5, 'pink'], ['ja', 7, 'yellow'],
+    ['zh-Hans', 12, 'teal'],
   ];
   let open = $state(false), failed = $state(false);
   let root, button = $state(), sheet = $state();
@@ -34,12 +35,19 @@
   function keys(event) {
     if (event.key === 'Escape') { event.stopPropagation(); return close(true); }
     const items = [...sheet.querySelectorAll('[role="menuitemradio"]')], at = items.indexOf(document.activeElement);
-    const last = items.length - 1; // 0 is the wide piece, then two to a row
+    const last = items.length - 1, middle = item => item.offsetLeft + item.offsetWidth / 2;
+    // Up and down go to the nearest piece of the next row, and round at the ends.
+    const row = way => {
+      const here = items[Math.max(at, 0)], tops = [...new Set(items.map(item => item.offsetTop))].sort((a, b) => a - b);
+      const top = tops[(tops.indexOf(here.offsetTop) + way + tops.length) % tops.length];
+      const near = items.filter(item => item.offsetTop === top).sort((a, b) => Math.abs(middle(a) - middle(here)) - Math.abs(middle(b) - middle(here)));
+      return items.indexOf(near[0]);
+    };
     const to = {
-      Home: 0, End: last,
-      ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at > 0 ? at - 1 : last,
-      ArrowDown: at <= 0 ? 1 : at + 2 > last ? 0 : at + 2, ArrowUp: at <= 0 ? last - 1 : at <= 2 ? 0 : at - 2,
-    }[event.key];
+      Home: () => 0, End: () => last,
+      ArrowRight: () => (at === last ? 0 : at + 1), ArrowLeft: () => (at > 0 ? at - 1 : last),
+      ArrowDown: () => row(1), ArrowUp: () => row(-1),
+    }[event.key]?.();
     if (to == null) return;
     event.preventDefault(); items[to].focus();
   }
