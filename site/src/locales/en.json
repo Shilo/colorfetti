@@ -16,9 +16,9 @@
   "hero": {
     "title": "Throw your pixels a palette party.",
     "text": "Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.",
-    "facts": "Free. Nothing to install. Images stay on your device.",
-    "scene": "A line of dancing guests: a pink flamingo, an orange crab, and two ducks that carry a painted harbor and a music icon. On the left they have their original colors. On the right they stand on a giant piece of confetti and all wear one palette: {name}.",
-    "rule": "One palette. Every image wears it.",
+    "facts": "Free. No install needed. Images stay on your device.",
+    "scene": "Dancing pixel guests carry a painted harbor and a music icon. They arrive in their own colors. When they land on a giant piece of confetti, they all take on one palette: {name}.",
+    "rule": "One palette for all your images.",
     "by": "by {author}",
     "throw": "Throw another palette",
     "palettes": "Choose a palette",
@@ -32,7 +32,7 @@
   },
   "postcards": {
     "title": "Borrow the colors of a picture.",
-    "text": "Import any picture, and its colors become your palette. Or choose Auto, and Colorfetti finds a shared palette in your own images.",
+    "text": "Import the colors of a picture. Or choose Auto, and Colorfetti builds a shared palette from your own images.",
     "choose": "Choose a postcard",
     "found": {
       "one": "{count} color in this picture",
@@ -48,14 +48,14 @@
   },
   "motion": {
     "title": "Every frame keeps the beat.",
-    "text": "Drop in an animated GIF and get an animated GIF back. The frames and their timing stay, and one palette covers them all.",
+    "text": "Add an animated GIF, and one palette recolors every frame. You get an animated GIF back, at the same speed.",
     "scene": "A skeleton in a party hat dances on a piece of confetti. Beside it lie the {count} frames of its dance, all in the palette {name}. The frame that plays right now is marked.",
     "gift": "Take the skeleton home",
-    "giftText": "A real GIF from Colorfetti's own GIF writer: {frames} frames, {colors}, {size} kB."
+    "giftText": "Download a real GIF from Colorfetti's own GIF writer: {frames} frames, {colors}, {size} kB."
   },
   "onebit": {
     "title": "Or go down to two colors.",
-    "text": "The optional 1-bit mode redraws an image with only two. Choose from {styles} styles and {pairs} color pairs, or pick your own two colors.",
+    "text": "The optional 1-bit mode redraws your images in only two colors. Choose from {styles} styles and {pairs} color pairs, pick your own, or make one color transparent.",
     "scene": "Five guests dance on five pieces of confetti, each in only two colors and in a different 1-bit style: {styles}.",
     "style": {
       "cutout": "Cutout",
@@ -68,15 +68,15 @@
   "app": {
     "title": "That was the party. This is the app.",
     "shot": "Colorfetti on a computer: the guests lie side by side as image tiles, all in the palette {name}, with the palette and save buttons below.",
-    "phone": "Colorfetti on a phone, with one guest and the buttons within reach of your thumb.",
-    "images": "Add as many images as you like",
-    "imagesText": "Drop, paste or choose them. One palette recolors them all at once.",
-    "palettes": "Bring palettes from anywhere",
-    "palettesText": "Start with {count} presets, or import from Lospec, Aseprite, HEX, GPL and PAL files, or any image.",
+    "phone": "Colorfetti on a phone, with the buttons within reach of your thumb.",
+    "images": "Recolor many images at once",
+    "imagesText": "Drop, paste or choose them, and one palette recolors them all.",
+    "palettes": "Choose or import a palette",
+    "palettesText": "Start with {count} presets, pick colors from an image, paste a Lospec link, or import an Aseprite, HEX, TXT, GPL or PAL file.",
     "tune": "Tune the match",
     "tuneText": "Limit the number of colors, clean up stray pixels or add dithering. Palettes hold up to 256 colors.",
     "save": "Save at the original size",
-    "saveText": "PNG for images, GIF for animations, or everything in one ZIP.",
+    "saveText": "Images save as PNG, animations as GIF, and several at once as one ZIP.",
     "device": "Keep it on your device",
     "deviceText": "Your images are never uploaded. Saved palettes stay in your browser."
   },
