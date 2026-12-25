@@ -37,6 +37,7 @@
 <a class="skip" href="#main">{t('nav.skip')}</a>
 <header class="bar">
   <a class="home" href="#top" aria-label={t('nav.home')}><img src={lights.dark ? logoDark : logo} width="162" height="30" alt="Colorfetti" /></a>
+  <a class="bar-button" href="https://github.com/Shilo/colorfetti" aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
   <LanguageSheet />
   <button class="bar-button lights" aria-label={lights.dark ? t('nav.lightsOn') : t('nav.lightsOff')} title={lights.dark ? t('nav.lightsOn') : t('nav.lightsOff')} onclick={switchLights}><Icon name={lights.dark ? 'sun' : 'moon'} /></button>
   <div class="bar-open"><Party href={APP} small>{t('nav.open')}</Party></div>
