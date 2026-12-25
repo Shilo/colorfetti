@@ -51,6 +51,8 @@
     if (to == null) return;
     event.preventDefault(); items[to].focus();
   }
+  // "Português (Brasil)": a phone has room for the first part only.
+  const [name, region] = $derived(localeName(getLocale()).split(' ('));
 </script>
 
 <svelte:window onpointerdown={event => { if (open && !root.contains(event.target)) close(false); }} />
@@ -58,7 +60,7 @@
 <div class="language" bind:this={root} onfocusout={event => { if (event.relatedTarget && !root.contains(event.relatedTarget)) close(false); }}>
   <button class="bar-button" bind:this={button} aria-haspopup="menu" aria-expanded={open} aria-label="{t('nav.language')}: {localeName(getLocale())}" onclick={() => toggle()}
     onkeydown={event => { if (event.key === 'ArrowDown' && !open) { event.preventDefault(); toggle(true); } else if (event.key === 'Escape') close(true); }}>
-    <Icon name="language" /><span class="language-word">{t('nav.language')}</span><span class="language-name" lang={getLocale()}>{localeName(getLocale())}</span>
+    <Icon name="language" /><span class="language-word">{t('nav.language')}</span><span class="language-name" lang={getLocale()}>{name}{#if region}<span class="language-region"> ({region}</span>{/if}</span>
   </button>
   {#if open}
     <div class="sheet" role="menu" tabindex="-1" aria-label={t('nav.language')} bind:this={sheet} onkeydown={keys}>

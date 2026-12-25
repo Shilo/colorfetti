@@ -186,7 +186,7 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
 @media (min-width: 900px) and (max-width: 1199px) { :root { --floor-wide: 288px; --frames: 318px; --rooms: 246px; --run: 255px; --row: 168px; } .chips { grid-template-columns: repeat(6, 1fr); } }
 @media (max-width: 899px) {
   :root { --bar: 56px; --row: 168px; }
-  .language-word, .bar-open { display: none; }
+  .language-word, .language-region, .bar-open { display: none; }
   .home img { width: 138px; height: auto; }
   .bar { gap: 0; padding-inline-end: calc(var(--gap) - 10px); }
   .bar-button { padding: 0 10px; }
@@ -216,7 +216,8 @@ h1 { font-size: clamp(44px, 7.1vw, 136px); line-height: .92; font-weight: 700; l
   .dock .party { width: 100%; } .dock .party span { width: 100%; justify-content: center; min-height: 48px; }
 }
 @media (max-width: 599px) { .more { grid-template-columns: 1fr; gap: 20px; } }
-@media (max-width: 339px) { .language-name { display: none; } section:not(.hero, .finale) h2 { font-size: 32px; } }
+@media (max-width: 379px) { .language-name { display: none; } }
+@media (max-width: 339px) { section:not(.hero, .finale) h2 { font-size: 32px; } }
 @media (forced-colors: active) {
   .piece, .piece i, .chip span { forced-color-adjust: none; }
   .party span, .throw, .pool, .face { border: 2px solid; }
